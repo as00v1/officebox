@@ -1,12 +1,8 @@
 name: Build Desktop
 
 on:
+  # 仅手动触发：仓库 Actions → Build Desktop → Run workflow（或 gh workflow run）
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    tags:
-      - "v*"
 
 concurrency:
   group: desktop-${{ github.ref }}

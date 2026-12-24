@@ -33,7 +33,7 @@ async function detectRuntime(): Promise<{
 export async function bootstrap(root: HTMLElement): Promise<void> {
   const layout = createLayout(root, modules);
   const { snapshot, versionLabel } = await detectRuntime();
-  layout.setRuntime(snapshot, versionLabel);
+  layout.setVersion(versionLabel);
 
   const router = createRouter({
     modules,

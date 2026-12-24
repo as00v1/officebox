@@ -4,6 +4,7 @@ mod services;
 mod state;
 
 use crate::commands::{app, config, network};
+use crate::services::sys;
 use crate::state::AppState;
 use tauri::Manager;
 
@@ -12,6 +13,15 @@ pub fn run() {
     let builder = tauri::Builder::default()
         .setup(|app| {
             app.manage(AppState::new());
+
+            // 正式版每次启动自动请求管理员权限；开发构建跳过，避免重启打断 tauri dev。
+            #[cfg(all(desktop, not(debug_assertions)))]
+            {
+                if !sys::is_admin() {
+                    let _ = sys::relaunch_as_admin(app.handle());
+                }
+            }
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

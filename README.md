@@ -19,7 +19,7 @@ officebox-tauri/
 │   │   └── index.ts                              # bridge 单例
 │   ├── shell/                                    # 壳层
 │   │   ├── contracts.ts                          # AppModule / ModuleContext / RuntimeSnapshot
-│   │   ├── layout.ts                             # 侧栏 / 顶栏 / 状态徽标
+│   │   ├── layout.ts                             # 侧栏 / 顶栏（运行状态只在概览页展示）
 │   │   ├── router.ts                             # hash 路由（#/<id>）+ 模块挂载/清理
 │   │   └── bootstrap.ts                          # 启动流程与运行时探测
 │   ├── modules/
@@ -57,7 +57,7 @@ officebox-tauri/
 3. **清理成对**：模块内注册的定时器、事件订阅都走 `onCleanup`；`mount` 抛错时壳层展示错误卡片，不拖垮壳层。
 4. **Rust 命令薄**：`commands/` 只做参数校验与类型转换；进程、Docker、Hosts、网络、本地 HTTP 模拟等放 `services/`。
 5. **权限最小化**：`capabilities/default.json` 只开 `core:default`；不暴露通用 shell / fs / http，按模块加专用 command。
-6. **提权按需**：Hosts、网络切换等走独立提权 helper，不让主进程常驻管理员。
+6. **启动提权**：正式版每次启动检测管理员身份，非管理员时通过 UAC 自动提权重启；开发构建跳过自动提权，保留页内手动提权入口。
 7. **资源外置**：jar / SDK 后续走 `resources` 或 `externalBin`，不打包 JRE。
 
 ## 环境要求
@@ -114,7 +114,7 @@ git push --follow-tags
 ## 当前状态
 
 - 已就绪：Tauri 2 配置、单实例、窗口状态恢复、类型化 bridge、hash 路由、模块生命周期、概览自检页、统一错误结构、图标生成。
-- 已迁移：**网络切换**（网卡/当前配置读取、环境 CRUD、静态 IP/掩码/网关/DNS 切换、Hosts 受管区段应用/备份/恢复/预览、盒子档位提示与连通性轮询、超时回读确认、管理员检测与提权重启）。
+- 已迁移：**网络切换**（网卡/当前配置读取、环境 CRUD、静态 IP/掩码/网关/DNS 切换、Hosts 受管区段应用/备份/恢复/预览、盒子档位提示与连通性轮询、超时回读确认、管理员检测与启动自动提权/页内手动提权）。
   - 后端：`services/ps.rs`（常驻 PowerShell 宿主，复用一个进程避免低端 CPU 每次启动开销）、`services/net.rs`、`services/config.rs`、`services/sys.rs`。
   - 前端：`modules/network.ts` + `styles/network.css`，配置落 `%APPDATA%\com.officebox.app\config.json`（默认不带任何预置内网环境，避免仓库泄露敏感地址；新装后自行新建）。
 - 未迁移：Hosts 独立管理、Docker、容器运维、API 模拟、报文格式化、正则测试、二维码、Java 检测。

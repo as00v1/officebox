@@ -1,9 +1,9 @@
-import type { AppModule, RuntimeSnapshot } from './contracts';
+import type { AppModule } from './contracts';
 
 export interface Layout {
   readonly outlet: HTMLElement;
   setActive(module: AppModule): void;
-  setRuntime(snapshot: RuntimeSnapshot, versionLabel: string | null): void;
+  setVersion(versionLabel: string | null): void;
 }
 
 const BRAND_MARK = `
@@ -41,14 +41,13 @@ export function createLayout(root: HTMLElement, modules: readonly AppModule[]): 
 
   const nav = el('nav', 'nav');
   nav.setAttribute('aria-label', '主导航');
-  const footer = el('div', 'sidebar-foot', '框架基线 · 业务功能未迁移');
+  const footer = el('div', 'sidebar-foot', '办公盒子');
   sidebar.append(brand, nav, footer);
 
   const workspace = el('section', 'workspace');
   const topbar = el('header', 'topbar');
   const viewTitle = el('span', 'topbar-title', '');
-  const badge = el('span', 'badge badge-pending', '初始化中');
-  topbar.append(viewTitle, badge);
+  topbar.append(viewTitle);
 
   const outlet = el('main', 'stage');
   workspace.append(topbar, outlet);
@@ -83,12 +82,8 @@ export function createLayout(root: HTMLElement, modules: readonly AppModule[]): 
       }
     },
 
-    setRuntime(snapshot, versionLabel) {
-      badge.textContent = snapshot.label;
-      badge.className = `badge ${snapshot.backendReachable ? 'badge-ok' : 'badge-warn'}`;
-      footer.textContent = versionLabel
-        ? `${versionLabel} · 框架基线`
-        : '框架基线 · 业务功能未迁移';
+    setVersion(versionLabel) {
+      footer.textContent = versionLabel ?? '办公盒子';
     },
   };
 }

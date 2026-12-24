@@ -1,0 +1,42 @@
+/* 设计令牌：低饱和、强对比、状态色克制 */
+:root {
+  color-scheme: light;
+
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --sidebar: #fbfbfc;
+  --border: #e2e6eb;
+  --border-soft: #eef0f3;
+
+  --text: #1f2933;
+  --text-secondary: #3f4b57;
+  --muted: #6b7785;
+  --faint: #8a94a0;
+
+  --accent: #3f596f;
+  --accent-strong: #2f4659;
+  --accent-soft: #eef2f5;
+  --focus: #9fb1c2;
+
+  --ok: #2f6f55;
+  --ok-bg: #e9f3ed;
+  --ok-border: #cfe3d7;
+
+  --warn: #85631b;
+  --warn-bg: #f8f1df;
+  --warn-border: #eadcba;
+
+  --pending: #667085;
+  --pending-bg: #eef0f3;
+  --pending-border: #e0e4e9;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  --font-sans: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  --sidebar-width: 228px;
+  --topbar-height: 54px;
+}

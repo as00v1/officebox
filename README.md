@@ -1,2 +1,84 @@
-# officebox
-officebox
+# OfficeBox · Tauri 2 桌面端（全新架构）
+
+独立工程，与旧 Electron 版**无代码依赖**。当前为框架基线：外壳、桥接、模块边界、运行时自检已就绪，业务功能后续按模块迁移。
+
+## 目录结构
+
+```
+officebox-tauri/
+├── index.html / vite.config.ts / tsconfig.json   # 前端构建（Vite + TypeScript）
+├── scripts/
+│   ├── icon-art.cjs                              # 自包含品牌图形
+│   └── make-icons.cjs                            # 生成 src-tauri/icons
+├── src/
+│   ├── main.ts                                   # 前端入口
+│   ├── bridge/                                   # 唯一 IPC 出口（页面禁止直接 import @tauri-apps/api）
+│   │   ├── contracts.ts                          # Bridge 契约与数据结构
+│   │   ├── client.ts                             # invoke / listen 封装、统一错误解包
+│   │   └── index.ts                              # bridge 单例
+│   ├── shell/                                    # 壳层
+│   │   ├── contracts.ts                          # AppModule / ModuleContext / RuntimeSnapshot
+│   │   ├── layout.ts                             # 侧栏 / 顶栏 / 状态徽标
+│   │   ├── router.ts                             # hash 路由（#/<id>）+ 模块挂载/清理
+│   │   └── bootstrap.ts                          # 启动流程与运行时探测
+│   ├── modules/
+│   │   ├── index.ts                              # 模块注册表
+│   │   └── overview.ts                           # 概览模块（运行时自检）
+│   └── styles/
+│       ├── tokens.css                            # 设计令牌（低饱和配色）
+│       ├── base.css                              # 基础样式与徽标
+│       └── shell.css                             # 壳层与页面样式
+└── src-tauri/
+    ├── Cargo.toml / build.rs / tauri.conf.json
+    ├── capabilities/default.json                 # 最小权限：只开 core:default
+    ├── icons/                                    # 构建前自动生成（不入库，npm run icons）
+    └── src/
+        ├── main.rs / lib.rs                      # 入口、插件、命令注册
+        ├── state.rs                              # AppState
+        ├── error.rs                              # AppError { code, message }
+        ├── commands/app.rs                       # app_info / ping
+        └── services/mod.rs                       # 系统服务层落点（当前为空）
+```
+
+## 框架约定
+
+1. **分层单向**：`modules → shell → bridge → Tauri command → services`。页面拿不到 `@tauri-apps/api`，换桥接只改 `bridge/`。
+2. **模块即页面**：实现 `AppModule`（`id / title / summary / mount / unmount?`），在 `src/modules/index.ts` 登记；路由为 `#/<id>`，异步挂载期间切走会自动逆序清理。
+3. **清理成对**：模块内注册的定时器、事件订阅都走 `onCleanup`；`mount` 抛错时壳层展示错误卡片，不拖垮壳层。
+4. **Rust 命令薄**：`commands/` 只做参数校验与类型转换；进程、Docker、Hosts、网络、本地 HTTP 模拟等放 `services/`。
+5. **权限最小化**：`capabilities/default.json` 只开 `core:default`；不暴露通用 shell / fs / http，按模块加专用 command。
+6. **提权按需**：Hosts、网络切换等走独立提权 helper，不让主进程常驻管理员。
+7. **资源外置**：jar / SDK 后续走 `resources` 或 `externalBin`，不打包 JRE。
+
+## 环境要求
+
+- Node.js 20+
+- Rust stable（MSVC）：`rustup default stable-msvc`
+- Visual Studio Build Tools（Desktop development with C++）
+- WebView2 Runtime（Win11 / 正常更新的 Win10 自带；内网老机器准备离线安装包）
+
+## 命令
+
+```bat
+npm install
+npm run icons          :: 生成 src-tauri/icons（tauri:dev / tauri:build 前会自动执行）
+npm run dev            :: 仅浏览器预览外壳（右上角显示黄色「浏览器预览」）
+npm run build          :: 类型检查 + 前端构建
+npm run tauri:dev      :: 启动 Tauri 窗口（需要 Rust 工具链）
+npm run tauri:build    :: 构建安装包（正式包建议放 CI）
+```
+
+## 云端构建（GitHub Actions）
+
+`.github/workflows/build-desktop.yml` 在 GitHub 的 `windows-latest` 上完成编译并上传安装包，本机无需安装 Rust 与 VS Build Tools。
+
+- 手动触发：仓库 **Actions → Build Desktop → Run workflow**
+- 打 tag 触发：`git tag v0.1.0 && git push origin v0.1.0`
+- 产物位置：该次运行的 **Artifacts → officebox-windows-<sha>**（NSIS `.exe` 与 MSI `.msi`）
+- 首次构建约 6–12 分钟（下载并编译 Tauri 依赖），之后有 Cargo 缓存会快不少
+
+## 当前状态
+
+- 已就绪：Tauri 2 配置、单实例、窗口状态恢复、类型化 bridge、hash 路由、模块生命周期、概览自检页、统一错误结构、图标生成。
+- 未迁移：网络切换、Hosts 管理、Docker、容器运维、API 模拟、报文格式化、正则测试、二维码、Java 检测。
+- 待补：CSP 收紧、日志插件、托盘/自启、提权 helper、CI 构建与便携包脚本。

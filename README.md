@@ -9,7 +9,8 @@ officebox-tauri/
 ├── index.html / vite.config.ts / tsconfig.json   # 前端构建（Vite + TypeScript）
 ├── scripts/
 │   ├── icon-art.cjs                              # 自包含品牌图形
-│   └── make-icons.cjs                            # 生成 src-tauri/icons
+│   ├── make-icons.cjs                            # 生成 src-tauri/icons
+│   └── bump-version.cjs                          # 三段式版本号统一写入（package / lock / tauri.conf / Cargo）
 ├── src/
 │   ├── main.ts                                   # 前端入口
 │   ├── bridge/                                   # 唯一 IPC 出口（页面禁止直接 import @tauri-apps/api）
@@ -84,6 +85,31 @@ npm run tauri:build    :: 构建安装包（正式包建议放 CI）
 - 仅手动触发：仓库 **Actions → Build Desktop → Run workflow**（推送代码、打 tag 均不自动构建）
 - 产物位置：该次运行的 **Artifacts → officebox-windows-<sha>**（仅 NSIS `setup.exe`）
 - 首次构建约 6–12 分钟（下载并编译 Tauri 依赖），之后有 Cargo 缓存会快不少
+
+## 版本规则
+
+采用三段式 **`MAJOR.MINOR.PATCH`**（如 `1.0.0`），版本号以 `package.json` 为准，由脚本同步到 `package-lock.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml`：
+
+| 段位 | 何时递增 | 规则 | 示例 |
+|---|---|---|---|
+| **PATCH（第三段）** | Bug 修复、文案/样式微调、依赖补丁、不改变功能的小改动 | `1.1.0 → 1.1.1` | 修复切换超时判断 |
+| **MINOR（第二段）** | 新增功能 / 新迁移一个模块，向后兼容 | 第二段 +1，**第三段归零**：`1.1.2 → 1.2.0` | 迁移 Hosts 管理模块 |
+| **MAJOR（第一段）** | 大版本升级、不兼容改动（配置格式变更、重做架构、发布里程碑） | 第一段 +1，**后两段归零**：`1.2.3 → 2.0.0` | 重构数据层，旧配置不兼容 |
+
+操作流程：
+
+```bat
+npm run version:bump -- patch    :: 或 minor / major / 直接指定 x.y.z
+npm run build                    :: 验证前端通过
+git add -A && git commit -m "chore: 发布 v1.0.1"
+git tag v1.0.1
+git push --follow-tags
+```
+
+- 每次发版先递增版本号再提交，一个版本一个 tag（`v1.2.0`），tag 与 `package.json` 版本保持一致
+- 禁止降级覆盖；回退版本时直接检出旧 tag 重新构建
+- 安装包文件名由版本号生成（`OfficeBox_<version>_x64-setup.exe`），**identifier 永远不变**（`com.officebox.app`），保证新版 setup 可直接覆盖安装、用户数据保留
+- 提交信息不做版本号强制要求；版本只在发版时用脚本统一更新
 
 ## 当前状态
 

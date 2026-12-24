@@ -1,7 +1,7 @@
 {
   "name": "officebox-tauri",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "OfficeBox 桌面端 · Tauri 2 全新架构（框架基线，功能待迁移）",
   "type": "module",
   "scripts": {
@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "icons": "node scripts/make-icons.cjs",
+    "version:bump": "node scripts/bump-version.cjs",
     "tauri": "tauri",
     "pretauri:dev": "node scripts/make-icons.cjs",
     "tauri:dev": "tauri dev",

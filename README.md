@@ -23,11 +23,13 @@ officebox-tauri/
 │   │   └── bootstrap.ts                          # 启动流程与运行时探测
 │   ├── modules/
 │   │   ├── index.ts                              # 模块注册表
-│   │   └── overview.ts                           # 概览模块（运行时自检）
+│   │   ├── overview.ts                           # 概览模块（运行时自检）
+│   │   └── network.ts                            # 网络切换模块
 │   └── styles/
 │       ├── tokens.css                            # 设计令牌（低饱和配色）
 │       ├── base.css                              # 基础样式与徽标
-│       └── shell.css                             # 壳层与页面样式
+│       ├── shell.css                             # 壳层与页面样式
+│       └── network.css                           # 网络切换模块样式
 └── src-tauri/
     ├── Cargo.toml / build.rs / tauri.conf.json
     ├── capabilities/default.json                 # 最小权限：只开 core:default
@@ -36,8 +38,15 @@ officebox-tauri/
         ├── main.rs / lib.rs                      # 入口、插件、命令注册
         ├── state.rs                              # AppState
         ├── error.rs                              # AppError { code, message }
-        ├── commands/app.rs                       # app_info / ping
-        └── services/mod.rs                       # 系统服务层落点（当前为空）
+        ├── commands/
+        │   ├── app.rs                            # app_info / ping / 管理员检测 / 提权重启
+        │   ├── network.rs                        # 网卡 / 切换 / Hosts / 连通性命令
+        │   └── config.rs                         # 配置读取 / 保存
+        └── services/
+            ├── ps.rs                             # 常驻 PowerShell 宿主
+            ├── net.rs                            # 网卡 / 切换 / Hosts / 连通性
+            ├── config.rs                         # config.json 存储
+            └── sys.rs                            # 管理员检测 / 提权重启
 ```
 
 ## 框架约定
@@ -80,5 +89,8 @@ npm run tauri:build    :: 构建安装包（正式包建议放 CI）
 ## 当前状态
 
 - 已就绪：Tauri 2 配置、单实例、窗口状态恢复、类型化 bridge、hash 路由、模块生命周期、概览自检页、统一错误结构、图标生成。
-- 未迁移：网络切换、Hosts 管理、Docker、容器运维、API 模拟、报文格式化、正则测试、二维码、Java 检测。
-- 待补：CSP 收紧、日志插件、托盘/自启、提权 helper、CI 构建与便携包脚本。
+- 已迁移：**网络切换**（网卡/当前配置读取、环境 CRUD、静态 IP/掩码/网关/DNS 切换、Hosts 受管区段应用/备份/恢复/预览、盒子档位提示与连通性轮询、超时回读确认、管理员检测与提权重启）。
+  - 后端：`services/ps.rs`（常驻 PowerShell 宿主，复用一个进程避免低端 CPU 每次启动开销）、`services/net.rs`、`services/config.rs`、`services/sys.rs`。
+  - 前端：`modules/network.ts` + `styles/network.css`，配置落 `%APPDATA%\com.officebox.app\config.json`（默认不带任何预置内网环境，避免仓库泄露敏感地址；新装后自行新建）。
+- 未迁移：Hosts 独立管理、Docker、容器运维、API 模拟、报文格式化、正则测试、二维码、Java 检测。
+- 待补：CSP 收紧、日志插件、托盘/自启、旧 Electron 版 `data/config.json` 导入、CI 构建与便携包脚本。

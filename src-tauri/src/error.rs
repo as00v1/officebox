@@ -30,6 +30,14 @@ impl AppError {
     pub fn internal(message: impl Into<String>) -> Self {
         Self::new("INTERNAL", message)
     }
+
+    pub fn code(&self) -> &'static str {
+        self.code
+    }
+
+    pub fn message(&self) -> &str {
+        &self.message
+    }
 }
 
 impl fmt::Display for AppError {

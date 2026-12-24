@@ -1,7 +1,8 @@
 import type { AppModule } from '../shell/contracts';
 
+const migratedModules = ['网络切换'];
+
 const plannedModules = [
-  '网络切换',
   'Hosts 管理',
   'Docker',
   '容器运维',
@@ -43,7 +44,7 @@ export const overviewModule: AppModule = {
         <header class="page-head">
           <p class="eyebrow">Tauri 2 全新架构</p>
           <h1>框架已就绪</h1>
-          <p class="lede">当前只搭外壳、桥接与模块边界，业务功能尚未迁移。</p>
+          <p class="lede">壳层、桥接与模块边界已稳定，业务功能按模块逐步迁移。</p>
         </header>
 
         <div class="grid">
@@ -70,7 +71,7 @@ export const overviewModule: AppModule = {
           <article class="card">
             <div class="card-head">
               <h2>待迁移模块</h2>
-              <span class="muted">0 / ${plannedModules.length} 已迁移</span>
+              <span class="muted">${migratedModules.length} / ${migratedModules.length + plannedModules.length} 已迁移</span>
             </div>
             <div class="chips" id="planned-modules"></div>
           </article>

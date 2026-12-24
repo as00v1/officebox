@@ -1,18 +1,28 @@
-pub mod commands;
-pub mod error;
-pub mod services;
-pub mod state;
-
-use state::AppState;
+use crate::commands::{app, config, network};
+use crate::state::AppState;
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
-        .manage(AppState::new())
+        .setup(|app| {
+            app.manage(AppState::new());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
-            commands::app::app_info,
-            commands::app::ping
+            app::app_info,
+            app::ping,
+            app::app_is_admin,
+            app::app_relaunch_as_admin,
+            network::network_list_adapters,
+            network::network_get_current_config,
+            network::network_apply_environment,
+            network::network_apply_hosts,
+            network::network_restore_hosts,
+            network::network_read_hosts,
+            network::network_check_connectivity,
+            config::config_load,
+            config::config_save
         ]);
 
     #[cfg(desktop)]

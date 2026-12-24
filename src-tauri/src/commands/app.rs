@@ -1,4 +1,5 @@
 use crate::error::{AppError, AppResult};
+use crate::services::sys;
 use crate::state::AppState;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
@@ -35,4 +36,14 @@ pub fn ping(message: String) -> AppResult<String> {
         return Err(AppError::invalid("message 不能为空"));
     }
     Ok(format!("pong: {text}"))
+}
+
+#[tauri::command]
+pub fn app_is_admin() -> bool {
+    sys::is_admin()
+}
+
+#[tauri::command]
+pub fn app_relaunch_as_admin(app: AppHandle) -> AppResult<()> {
+    sys::relaunch_as_admin(&app)
 }

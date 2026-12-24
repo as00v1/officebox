@@ -74,7 +74,7 @@ npm run tauri:build    :: 构建安装包（正式包建议放 CI）
 
 - 手动触发：仓库 **Actions → Build Desktop → Run workflow**
 - 推送 `main` 自动触发；打 tag 也触发：`git tag v0.1.0 && git push origin v0.1.0`
-- 产物位置：该次运行的 **Artifacts → officebox-windows-<sha>**（NSIS `.exe` 与 MSI `.msi`）
+- 产物位置：该次运行的 **Artifacts → officebox-windows-<sha>**（仅 NSIS `setup.exe`）
 - 首次构建约 6–12 分钟（下载并编译 Tauri 依赖），之后有 Cargo 缓存会快不少
 
 ## 当前状态

@@ -1,10 +1,9 @@
 import type { AppModule } from '../shell/contracts';
 
-const migratedModules = ['网络切换'];
+const migratedModules = ['网络切换', 'Docker'];
 
 const plannedModules = [
   'Hosts 管理',
-  'Docker',
   '容器运维',
   'API 模拟',
   '报文格式化',

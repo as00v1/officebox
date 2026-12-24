@@ -97,6 +97,89 @@ export interface AppConfig {
   [key: string]: unknown;
 }
 
+/* ---------------- Docker ---------------- */
+
+export interface DockerServiceInfo {
+  name: string;
+  displayName: string;
+  status: string;
+  startType: string;
+  desc: string;
+}
+
+export interface DockerServiceResult {
+  name: string;
+  state: string;
+  message?: string;
+}
+
+export interface DockerClientStatus {
+  running: boolean;
+  configured: boolean;
+  exe: string;
+}
+
+export interface DockerStartClientResult {
+  started: boolean;
+  path: string;
+}
+
+export interface DockerHostsInfo {
+  domain: string;
+  ip: string;
+  file: string;
+  error?: string;
+}
+
+export interface DockerRegistry {
+  id: string;
+  label: string;
+  ip: string;
+}
+
+export interface DockerImageInput {
+  action: 'pull' | 'push';
+  image: string;
+  registry?: DockerRegistry;
+}
+
+export interface DockerImageResult {
+  ok: boolean;
+  cancelled: boolean;
+  error: string;
+  code: number;
+  target: string;
+  taskId: string;
+  restoreError: string;
+}
+
+export interface DockerImageProgressLine {
+  line: string;
+  replace?: boolean;
+}
+
+export interface DockerImageProgress {
+  type: 'start' | 'stage' | 'line' | 'lines' | 'done';
+  taskId?: string;
+  action?: 'pull' | 'push';
+  target?: string;
+  localRef?: string;
+  registry?: string;
+  address?: string;
+  hosts?: string;
+  cli?: string;
+  stage?: string;
+  label?: string;
+  line?: string;
+  replace?: boolean;
+  lines?: DockerImageProgressLine[];
+  ok?: boolean;
+  cancelled?: boolean;
+  message?: string;
+  code?: number;
+  restoreError?: string;
+}
+
 export type RuntimeMode = 'tauri' | 'preview';
 
 /**
@@ -122,6 +205,16 @@ export interface Bridge {
   restoreHosts(): Promise<string>;
   readHosts(): Promise<string>;
   checkConnectivity(target: string): Promise<Connectivity>;
+
+  /* Docker */
+  listDockerServices(): Promise<DockerServiceInfo[]>;
+  startDockerServices(names?: string[]): Promise<DockerServiceResult[]>;
+  probeDockerClient(): Promise<string>;
+  startDockerClient(clientPath: string): Promise<DockerStartClientResult>;
+  checkDockerClient(clientPath: string): Promise<DockerClientStatus>;
+  dockerHostsInfo(): Promise<DockerHostsInfo>;
+  runDockerImage(input: DockerImageInput): Promise<DockerImageResult>;
+  cancelDockerImage(): Promise<boolean>;
 
   /* 配置 */
   loadConfig(): Promise<AppConfig>;

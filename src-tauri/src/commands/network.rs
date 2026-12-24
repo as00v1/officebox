@@ -67,7 +67,7 @@ pub fn network_apply_hosts(
         .app_data_dir()
         .map_err(|e| AppError::internal(format!("获取数据目录失败：{e}")))?
         .join("backups");
-    net::apply_hosts(&backup_dir, &state.hosts_lock, &entries)
+    net::apply_hosts(&backup_dir, state.hosts_lock.as_ref(), &entries)
 }
 
 #[tauri::command]
@@ -77,7 +77,7 @@ pub fn network_restore_hosts(app: AppHandle, state: State<'_, AppState>) -> AppR
         .app_data_dir()
         .map_err(|e| AppError::internal(format!("获取数据目录失败：{e}")))?
         .join("backups");
-    net::restore_hosts(&backup_dir, &state.hosts_lock)
+    net::restore_hosts(&backup_dir, state.hosts_lock.as_ref())
 }
 
 #[tauri::command]

@@ -6,6 +6,13 @@ import type {
   ApplyResult,
   Bridge,
   Connectivity,
+  DockerClientStatus,
+  DockerHostsInfo,
+  DockerImageInput,
+  DockerImageResult,
+  DockerServiceInfo,
+  DockerServiceResult,
+  DockerStartClientResult,
   HostEntry,
   NetConfig,
   NetworkEnvInput,
@@ -68,6 +75,40 @@ export const bridge: Bridge = {
     return invokeCommand<Connectivity>('network_check_connectivity', { target });
   },
 
+  listDockerServices(): Promise<DockerServiceInfo[]> {
+    return invokeCommand<DockerServiceInfo[]>('docker_list_services');
+  },
+
+  startDockerServices(names?: string[]): Promise<DockerServiceResult[]> {
+    return invokeCommand<DockerServiceResult[]>('docker_start_services', {
+      names: names ?? null,
+    });
+  },
+
+  probeDockerClient(): Promise<string> {
+    return invokeCommand<string>('docker_probe_client');
+  },
+
+  startDockerClient(clientPath: string): Promise<DockerStartClientResult> {
+    return invokeCommand<DockerStartClientResult>('docker_start_client', { clientPath });
+  },
+
+  checkDockerClient(clientPath: string): Promise<DockerClientStatus> {
+    return invokeCommand<DockerClientStatus>('docker_check_client', { clientPath });
+  },
+
+  dockerHostsInfo(): Promise<DockerHostsInfo> {
+    return invokeCommand<DockerHostsInfo>('docker_hosts_info');
+  },
+
+  runDockerImage(input: DockerImageInput): Promise<DockerImageResult> {
+    return invokeCommand<DockerImageResult>('docker_image_run', { payload: input });
+  },
+
+  cancelDockerImage(): Promise<boolean> {
+    return invokeCommand<boolean>('docker_image_cancel');
+  },
+
   loadConfig(): Promise<AppConfig> {
     return invokeCommand<AppConfig>('config_load');
   },
@@ -87,6 +128,16 @@ export type {
   Bridge,
   BridgeErrorPayload,
   Connectivity,
+  DockerClientStatus,
+  DockerHostsInfo,
+  DockerImageInput,
+  DockerImageProgress,
+  DockerImageProgressLine,
+  DockerImageResult,
+  DockerRegistry,
+  DockerServiceInfo,
+  DockerServiceResult,
+  DockerStartClientResult,
   HostEntry,
   NetConfig,
   NetworkEnv,

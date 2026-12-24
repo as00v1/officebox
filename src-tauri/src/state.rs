@@ -1,3 +1,4 @@
+use crate::services::docker::DockerRuntime;
 use crate::services::net::NetCache;
 use crate::services::ps::PsHost;
 use std::sync::{Arc, Mutex};
@@ -8,7 +9,8 @@ pub struct AppState {
     started_at: Instant,
     pub ps: Arc<PsHost>,
     pub net_cache: Arc<Mutex<NetCache>>,
-    pub hosts_lock: Mutex<()>,
+    pub docker: Arc<DockerRuntime>,
+    pub hosts_lock: Arc<Mutex<()>>,
     pub config_lock: Mutex<()>,
 }
 
@@ -18,7 +20,8 @@ impl AppState {
             started_at: Instant::now(),
             ps: Arc::new(PsHost::new()),
             net_cache: Arc::new(Mutex::new(NetCache::default())),
-            hosts_lock: Mutex::new(()),
+            docker: Arc::new(DockerRuntime::new()),
+            hosts_lock: Arc::new(Mutex::new(())),
             config_lock: Mutex::new(()),
         }
     }

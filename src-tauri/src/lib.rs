@@ -3,7 +3,7 @@ mod error;
 mod services;
 mod state;
 
-use crate::commands::{app, config, network};
+use crate::commands::{app, config, docker, network};
 use crate::services::sys;
 use crate::state::AppState;
 use tauri::Manager;
@@ -36,6 +36,14 @@ pub fn run() {
             network::network_restore_hosts,
             network::network_read_hosts,
             network::network_check_connectivity,
+            docker::docker_list_services,
+            docker::docker_start_services,
+            docker::docker_probe_client,
+            docker::docker_start_client,
+            docker::docker_check_client,
+            docker::docker_hosts_info,
+            docker::docker_image_run,
+            docker::docker_image_cancel,
             config::config_load,
             config::config_save
         ]);

@@ -1,3 +1,8 @@
+mod commands;
+mod error;
+mod services;
+mod state;
+
 use crate::commands::{app, config, network};
 use crate::state::AppState;
 use tauri::Manager;

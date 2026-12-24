@@ -45,7 +45,24 @@ jobs:
         run: npm run build
 
       - name: Build Tauri bundle
-        run: npm run tauri:build
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run tauri:build 2>&1 | tee build.log
+
+      - name: Report build errors
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f build.log ]; then
+            MSG=$(grep -A 14 -E "^error(\[|:)|panicked at|cannot find" build.log | head -220 | sed -e 's/%/%25/g' -e 's/\r$//' | awk 'BEGIN{ORS="%0A"} {print}' | cut -c1-60000)
+            if [ -n "$MSG" ]; then
+              echo "::error title=Rust build errors::$MSG"
+            else
+              TAIL=$(tail -40 build.log | sed -e 's/%/%25/g' -e 's/\r$//' | awk 'BEGIN{ORS="%0A"} {print}' | cut -c1-8000)
+              echo "::error title=Build tail::$TAIL"
+            fi
+          fi
 
       - name: Upload installers
         uses: actions/upload-artifact@v4

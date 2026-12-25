@@ -101,13 +101,13 @@
 }
 
 .net-btn.primary {
-  background: var(--accent);
+  background: var(--button-primary);
   color: #fff;
   font-weight: 500;
 }
 
 .net-btn.primary:hover:not(:disabled) {
-  background: var(--accent-strong);
+  background: var(--button-primary-hover);
 }
 
 .net-btn.ghost {

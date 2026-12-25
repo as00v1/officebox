@@ -24,6 +24,10 @@
   --accent-soft: #eaf1f7;
   --focus: #9fb1c2;
 
+  /* 主按钮：RGB(43, 92, 255) */
+  --button-primary: #2b5cff;
+  --button-primary-hover: #204fe0;
+
   --ok: #2f6f55;
   --ok-bg: #e9f3ed;
   --ok-border: #cfe3d7;

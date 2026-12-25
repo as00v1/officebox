@@ -94,13 +94,13 @@
 }
 
 .dk-btn.primary {
-  background: var(--accent);
+  background: var(--button-primary);
   color: #fff;
   font-weight: 500;
 }
 
 .dk-btn.primary:hover:not(:disabled) {
-  background: var(--accent-strong);
+  background: var(--button-primary-hover);
 }
 
 .dk-btn.ghost {

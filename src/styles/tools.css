@@ -456,3 +456,69 @@
     grid-column: span 2;
   }
 }
+
+/* ---------- SM4 密钥信封与 SDK 状态 ---------- */
+
+.sm4-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sm4-sdk-state {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 28px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.sm4-sdk-state[data-tone='ok'] {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.sm4-sdk-state[data-tone='error'] {
+  border-color: #e7c9c9;
+  background: #fbf3f3;
+  color: var(--danger);
+}
+
+.sm4-source-label {
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.tool-select.sm4-source-select {
+  width: 168px;
+}
+
+.sm4-grid[hidden],
+.sm4-envelope[hidden] {
+  display: none;
+}
+
+.sm4-envelope {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sm4-envelope .tool-input {
+  width: 100%;
+}
+
+.sm4-envelope .sm4-field-head .tool-label {
+  margin-bottom: 0;
+}

@@ -3,7 +3,7 @@ mod error;
 mod services;
 mod state;
 
-use crate::commands::{app, config, docker, network};
+use crate::commands::{app, config, docker, java, network};
 use crate::state::AppState;
 use tauri::Manager;
 
@@ -38,7 +38,10 @@ pub fn run() {
             docker::docker_image_run,
             docker::docker_image_cancel,
             config::config_load,
-            config::config_save
+            config::config_save,
+            java::java_detect,
+            java::hermes_status,
+            java::hermes_run
         ]);
 
     #[cfg(desktop)]

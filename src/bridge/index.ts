@@ -13,7 +13,11 @@ import type {
   DockerServiceInfo,
   DockerServiceResult,
   DockerStartClientResult,
+  HermesRunInput,
+  HermesRunResult,
+  HermesStatus,
   HostEntry,
+  JavaInfo,
   NetConfig,
   NetworkEnvInput,
 } from './contracts';
@@ -116,6 +120,18 @@ export const bridge: Bridge = {
   saveConfig(config: AppConfig): Promise<void> {
     return invokeCommand<void>('config_save', { config });
   },
+
+  detectJava(force?: boolean): Promise<JavaInfo> {
+    return invokeCommand<JavaInfo>('java_detect', { force: force ?? false });
+  },
+
+  hermesStatus(): Promise<HermesStatus> {
+    return invokeCommand<HermesStatus>('hermes_status');
+  },
+
+  hermesRun(input: HermesRunInput): Promise<HermesRunResult> {
+    return invokeCommand<HermesRunResult>('hermes_run', { payload: input });
+  },
 };
 
 export { inTauri, normalizeError } from './client';
@@ -138,7 +154,11 @@ export type {
   DockerServiceInfo,
   DockerServiceResult,
   DockerStartClientResult,
+  HermesRunInput,
+  HermesRunResult,
+  HermesStatus,
   HostEntry,
+  JavaInfo,
   NetConfig,
   NetworkEnv,
   NetworkEnvInput,

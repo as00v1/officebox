@@ -184,6 +184,49 @@ export interface DockerImageProgress {
   restoreError?: string;
 }
 
+/* ---------------- Java / 加密机 SDK ---------------- */
+
+export interface JavaInfo {
+  available: boolean;
+  version: string;
+  arch: string;
+  path: string;
+  source: string;
+  reason: string;
+}
+
+export interface HermesStatus {
+  ready: boolean;
+  java: boolean;
+  javaVersion: string;
+  javaPath: string;
+  sdk: boolean;
+  sdkPath: string;
+  sdkKind: string;
+  sdkCandidates: string[];
+  bridgeJar: string;
+  dll: string;
+  reason: string;
+  errType: string;
+}
+
+export interface HermesRunInput {
+  action: 'encrypt' | 'decrypt';
+  text: string;
+  envelope: string;
+}
+
+export interface HermesRunResult {
+  ok: boolean;
+  data: string;
+  algorithm: string;
+  error: string;
+  errType: string;
+  sdkPath: string;
+  stdout: string;
+  stderr: string;
+}
+
 export type RuntimeMode = 'tauri' | 'preview';
 
 /**
@@ -223,4 +266,9 @@ export interface Bridge {
   /* 配置 */
   loadConfig(): Promise<AppConfig>;
   saveConfig(config: AppConfig): Promise<void>;
+
+  /* Java / 加密机 SDK */
+  detectJava(force?: boolean): Promise<JavaInfo>;
+  hermesStatus(): Promise<HermesStatus>;
+  hermesRun(input: HermesRunInput): Promise<HermesRunResult>;
 }

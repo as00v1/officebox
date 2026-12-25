@@ -111,7 +111,7 @@ export const sm4Module: AppModule = {
             <p class="lede">国密 SM4 对称加解密，支持 CBC / ECB / CFB / OFB / CTR 与多种填充。</p>
           </div>
           <div class="sm4-sdk-box">
-            <button id="btn-sm4-import-sdk" type="button" class="tool-btn ghost sm4-mini sm4-sdk-import" hidden>导入 SDK</button>
+            <button id="btn-sm4-import-sdk" type="button" class="tool-btn ghost sm4-mini sm4-sdk-import">导入 SDK</button>
             <span class="sm4-sdk-state" id="sm4-sdk-state" data-tone="idle">检测中…</span>
           </div>
         </header>
@@ -257,6 +257,7 @@ export const sm4Module: AppModule = {
     const chip = q<HTMLElement>(container, '#sm4-cipher-chip');
     const sdkPill = q<HTMLElement>(container, '#sm4-sdk-state');
     const importBtn = q<HTMLButtonElement>(container, '#btn-sm4-import-sdk');
+    importBtn.hidden = !inApp;
     const input = q<HTMLTextAreaElement>(container, '#sm4-input');
     const output = q<HTMLTextAreaElement>(container, '#sm4-output');
     const statusEl = q<HTMLElement>(container, '#sm4-status');
@@ -349,13 +350,8 @@ export const sm4Module: AppModule = {
       sdkPill.title = title;
     }
 
-    function setImportVisible(visible: boolean): void {
-      importBtn.hidden = !visible;
-    }
-
     async function checkSdkStatus(): Promise<void> {
       if (!inApp) {
-        setImportVisible(false);
         setSdkPill('需在办公盒子中运行', 'idle');
         return;
       }
@@ -363,7 +359,6 @@ export const sm4Module: AppModule = {
       try {
         const result = await bridge.hermesStatus();
         if (result.ready) {
-          setImportVisible(false);
           setSdkPill(
             `就绪 · Java ${result.javaVersion || '?'}`,
             'ok',
@@ -380,10 +375,8 @@ export const sm4Module: AppModule = {
                 ? '缺少 Java 桥'
                 : result.reason || '未就绪';
         setSdkPill(`不可用 · ${short}`, 'error', result.reason);
-        setImportVisible(result.errType === 'SDK_NOT_FOUND' || result.errType === 'BRIDGE_NOT_FOUND');
       } catch (err) {
         setSdkPill(`检测失败 · ${err instanceof Error ? err.message : String(err)}`, 'error');
-        setImportVisible(true);
       }
     }
 

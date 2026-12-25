@@ -227,6 +227,22 @@ export interface HermesRunResult {
   stderr: string;
 }
 
+export interface SdkImportResult {
+  canceled: boolean;
+  ok: boolean;
+  source: string;
+  target: string;
+  files: string[];
+  error: string;
+}
+
+export interface SdkClearResult {
+  ok: boolean;
+  removed: boolean;
+  target: string;
+  error: string;
+}
+
 export type RuntimeMode = 'tauri' | 'preview';
 
 /**
@@ -271,4 +287,8 @@ export interface Bridge {
   detectJava(force?: boolean): Promise<JavaInfo>;
   hermesStatus(): Promise<HermesStatus>;
   hermesRun(input: HermesRunInput): Promise<HermesRunResult>;
+  /** 弹出目录选择框并导入 SDK / java-bridge 到用户数据目录 */
+  importSdk(): Promise<SdkImportResult>;
+  /** 清除已导入到用户数据目录的 SDK */
+  clearSdk(): Promise<SdkClearResult>;
 }

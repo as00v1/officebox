@@ -99,7 +99,7 @@ export const sm4Module: AppModule = {
   title: 'SM4 加解密',
   summary: '国密 SM4 对称加解密，多模式 / 多填充',
 
-  mount({ bridge, container }) {
+  mount({ bridge, container, onCleanup }) {
     const inApp = bridge.runtime === 'tauri';
 
     container.innerHTML = `
@@ -110,7 +110,10 @@ export const sm4Module: AppModule = {
             <h1>SM4 加解密</h1>
             <p class="lede">国密 SM4 对称加解密，支持 CBC / ECB / CFB / OFB / CTR 与多种填充。</p>
           </div>
-          <span class="sm4-sdk-state" id="sm4-sdk-state" data-tone="idle">检测中…</span>
+          <div class="sm4-sdk-box">
+            <button id="btn-sm4-import-sdk" type="button" class="tool-btn ghost sm4-mini sm4-sdk-import" hidden>导入 SDK</button>
+            <span class="sm4-sdk-state" id="sm4-sdk-state" data-tone="idle">检测中…</span>
+          </div>
         </header>
 
         <article class="card tool-card">
@@ -230,7 +233,7 @@ export const sm4Module: AppModule = {
             Ctrl + Enter 加密，Ctrl + Shift + Enter 解密。ECB 不使用偏移；CFB / OFB / CTR 为流模式，
             数据不做填充、密文与明文等长。未提供 CTS（密文窃取有实现变体，跨实现容易互通失败）。<br />
             「密钥信封（SDK）」由本机加密机解包密钥：算法固定 SM4 / CBC / PKCS#7、密文 Hex，
-            需 64 位 Java 与随包部署的加密机 SDK。
+            需 64 位 Java 与加密机 SDK（可在设置 → 加密机 SDK 或页头「导入 SDK」选择目录导入）。
           </p>
         </article>
       </section>
@@ -253,6 +256,7 @@ export const sm4Module: AppModule = {
     const outTag = q<HTMLElement>(container, '#sm4-out-tag');
     const chip = q<HTMLElement>(container, '#sm4-cipher-chip');
     const sdkPill = q<HTMLElement>(container, '#sm4-sdk-state');
+    const importBtn = q<HTMLButtonElement>(container, '#btn-sm4-import-sdk');
     const input = q<HTMLTextAreaElement>(container, '#sm4-input');
     const output = q<HTMLTextAreaElement>(container, '#sm4-output');
     const statusEl = q<HTMLElement>(container, '#sm4-status');
@@ -345,8 +349,13 @@ export const sm4Module: AppModule = {
       sdkPill.title = title;
     }
 
+    function setImportVisible(visible: boolean): void {
+      importBtn.hidden = !visible;
+    }
+
     async function checkSdkStatus(): Promise<void> {
       if (!inApp) {
+        setImportVisible(false);
         setSdkPill('需在办公盒子中运行', 'idle');
         return;
       }
@@ -354,6 +363,7 @@ export const sm4Module: AppModule = {
       try {
         const result = await bridge.hermesStatus();
         if (result.ready) {
+          setImportVisible(false);
           setSdkPill(
             `就绪 · Java ${result.javaVersion || '?'}`,
             'ok',
@@ -370,8 +380,32 @@ export const sm4Module: AppModule = {
                 ? '缺少 Java 桥'
                 : result.reason || '未就绪';
         setSdkPill(`不可用 · ${short}`, 'error', result.reason);
+        setImportVisible(result.errType === 'SDK_NOT_FOUND' || result.errType === 'BRIDGE_NOT_FOUND');
       } catch (err) {
         setSdkPill(`检测失败 · ${err instanceof Error ? err.message : String(err)}`, 'error');
+        setImportVisible(true);
+      }
+    }
+
+    async function quickImportSdk(): Promise<void> {
+      if (!inApp || sdkBusy) return;
+      importBtn.disabled = true;
+      importBtn.textContent = '选择中…';
+      try {
+        const res = await bridge.importSdk();
+        if (res.canceled) return;
+        if (res.ok) {
+          toast(`已导入 ${res.files.length} 个文件`, 'ok');
+          document.dispatchEvent(new CustomEvent('officebox:sdk-changed'));
+        } else {
+          toast(res.error || 'SDK 导入失败', 'error');
+          void checkSdkStatus();
+        }
+      } catch (err) {
+        toast(`SDK 导入失败：${err instanceof Error ? err.message : String(err)}`, 'error');
+      } finally {
+        importBtn.disabled = false;
+        importBtn.textContent = '导入 SDK';
       }
     }
 
@@ -528,6 +562,13 @@ export const sm4Module: AppModule = {
     q<HTMLButtonElement>(container, '#btn-sm4-copy').addEventListener('click', () => void copyResult());
     q<HTMLButtonElement>(container, '#btn-sm4-rand-key').addEventListener('click', randomKey);
     q<HTMLButtonElement>(container, '#btn-sm4-default').addEventListener('click', restoreDefaults);
+    importBtn.addEventListener('click', () => void quickImportSdk());
+
+    const onSdkChanged = (): void => {
+      void checkSdkStatus();
+    };
+    document.addEventListener('officebox:sdk-changed', onSdkChanged);
+    onCleanup(() => document.removeEventListener('officebox:sdk-changed', onSdkChanged));
 
     keySourceEl.addEventListener('change', () => {
       syncUi();

@@ -65,7 +65,7 @@ officebox-tauri/
 4. **Rust 命令薄**：`commands/` 只做参数校验与类型转换；进程、Docker、Hosts、网络、本地 HTTP 模拟等放 `services/`。
 5. **权限最小化**：`capabilities/default.json` 只开 `core:default`；不暴露通用 shell / fs / http，按模块加专用 command。
 6. **启动提权**：可执行文件内嵌 `requireAdministrator` 清单，启动瞬间由 Windows 直接弹出 UAC，不再先启动再关闭重启；页内仍保留手动提权入口兜底。
-7. **资源外置**：加密机 `swsoft_engine.dll`、APIP SDK 与 `bridge.jar` 走外部目录（用户数据目录或安装目录），**不打包 JRE**；后续如并入安装包再走 `resources`。
+7. **资源外置与导入**：加密机 `swsoft_engine.dll`、APIP SDK 与 `bridge.jar` 不随安装包分发，由用户在「设置 → 加密机 SDK」或 SM4 页头「导入 SDK」选择本机目录，复制到用户数据目录（`%APPDATA%\com.officebox.app`）；**不打包 JRE**。
 8. **Java 桥**：`services/java.rs` 用一次性子进程调用本机 JRE（A 方案），每次请求独立 JVM、仅加载 `bridge.jar`，默认 30 秒超时。
 
 ## 环境要求
@@ -96,19 +96,21 @@ npm run tauri:build    :: 构建安装包（正式包建议放 CI）
 
 ## Java 桥与加密机 SDK（SM4 密钥信封）
 
-SM4 页的「密钥信封（SDK）」模式需要本机 64 位 Java 桥接。暂不随安装包分发，按下面放置：
+SM4 页的「密钥信封（SDK）」模式需要本机 64 位 Java 与加密机 SDK。**推荐在客户端里导入**：设置 → 加密机 SDK → 选择目录导入（SM4 页头缺 SDK 时也有「导入 SDK」快捷按钮）。
 
-- **Java**：64 位 JRE 8+，在 `PATH` 或 `JAVA_HOME` 中即可（自动检测版本与位数）
-- **`bridge.jar`**（旧项目 `java-bridge/bridge.jar`）放到以下任一位置：
-  - `%APPDATA%\com.officebox.app\java-bridge\bridge.jar`
-  - `<安装目录>\java-bridge\bridge.jar` 或 `<安装目录>\bridge.jar`
-  - 或设置环境变量 `OFFICEBOX_BRIDGE_JAR` 指向文件
-- **加密机 SDK**（`swsoft_engine.dll`，或 `lib\hermes-crypt*.jar`）放到以下任一目录：
+- **可选择的目录**
+  - `sdk` 根目录（含 `hermes/` 与 `lib/`，旧项目 `sdk` 目录）
+  - `hermes` 目录（含 `swsoft_engine.dll`，导入时会校验 64 位）
+  - `java-bridge` 目录（含 `bridge.jar`）
+  - 旧项目根目录：一次导入 `sdk/` 与 `java-bridge/`
+- 导入位置（本地复制，不上传）：
   - `%APPDATA%\com.officebox.app\sdk\hermes\`
-  - `<安装目录>\sdk\hermes\`
-  - 或设置环境变量 `OFFICEBOX_HERMES_SDK` 指向目录
+  - `%APPDATA%\com.officebox.app\sdk\lib\`
+  - `%APPDATA%\com.officebox.app\java-bridge\bridge.jar`
+- **Java**：64 位 JRE 8+，在 `PATH` 或 `JAVA_HOME` 中即可（自动检测版本与位数）
+- 也兼容手动放置与环境变量覆盖：`<安装目录>\sdk\hermes\`、`OFFICEBOX_HERMES_SDK`、`OFFICEBOX_BRIDGE_JAR`
 
-后端命令：`java_detect`（检测 Java）、`hermes_status`（Java + SDK 可用性）、`hermes_run`（一次性拉起 JVM 执行加密机加解密，30 秒超时）。SM4 页头胶囊展示 SDK 状态，失败时给出缺失原因。
+后端命令：`java_detect`、`hermes_status`、`hermes_run`、`sdk_import`（原生目录选择框 + 复制到用户数据目录）、`sdk_clear`（清除已导入 SDK）。SM4 页头胶囊展示 SDK 状态，设置弹窗内可查看详细状态并导入/清除。
 
 ## 版本规则
 
@@ -147,6 +149,6 @@ git push --follow-tags
   - 前端：`modules/docker.ts` + `styles/docker.css`；镜像仓库卡片内可直接填写站点名称与 IP（也可在「管理站点」维护多个），站点列表存本机 `config.json` 的 `settings.dockerRegistries`（**代码仓库不预置任何内网地址**）。
 - 已迁移：**网络切换、Docker、Hosts 管理、报文格式化、正则测试、二维码、SM4 加解密**（7 / 10）。
   - 纯前端工具：`modules/format.ts`、`regex.ts`、`qr.ts`（内置 `vendor/qrcode.js`）、`hosts.ts`、`sm4.ts`（内置 `vendor/sm4.js`，含密钥信封 SDK 模式）；样式在 `styles/tools.css`。
-  - Java 桥：`services/java.rs` + `commands/java.rs`；Java 检测、SDK 定位、一次性子进程调用与 30 秒超时。
+  - Java 桥：`services/java.rs` + `commands/java.rs`；Java 检测、SDK 定位与目录导入、一次性子进程调用与 30 秒超时；设置弹窗新增「加密机 SDK」页（导入 / 清除 / 状态详情）。
 - 未迁移：容器运维、API 模拟、Java 检测独立页面（SM4 已内嵌 Java/SDK 状态检测）。
 - 待补：CSP 收紧、日志插件、托盘/自启、旧 Electron 版 `data/config.json` 导入、CI 构建与便携包脚本。

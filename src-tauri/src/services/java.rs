@@ -19,6 +19,7 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
+use tauri_plugin_dialog::DialogExt;
 
 const HERMES_TIMEOUT: Duration = Duration::from_secs(30);
 const DETECT_TIMEOUT: Duration = Duration::from_secs(8);
@@ -75,6 +76,26 @@ pub struct HermesRunResult {
     pub sdk_path: String,
     pub stdout: String,
     pub stderr: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SdkImportResult {
+    pub canceled: bool,
+    pub ok: bool,
+    pub source: String,
+    pub target: String,
+    pub files: Vec<String>,
+    pub error: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SdkClearResult {
+    pub ok: bool,
+    pub removed: bool,
+    pub target: String,
+    pub error: String,
 }
 
 struct Candidate {
@@ -162,7 +183,7 @@ pub fn hermes_status(app: &AppHandle) -> HermesStatus {
     }
     if !sdk.found {
         status.reason = format!(
-            "未部署加密机 SDK：请把 swsoft_engine.dll 放到 {}",
+            "未部署加密机 SDK：请在设置 → 加密机 SDK 中导入，或把 swsoft_engine.dll 放到 {}",
             sdk.dir.display()
         );
         status.err_type = "SDK_NOT_FOUND".to_string();
@@ -170,7 +191,7 @@ pub fn hermes_status(app: &AppHandle) -> HermesStatus {
     }
     let Some(jar) = jar else {
         status.reason =
-            "缺少 Java 桥 bridge.jar（应随安装包部署在 java-bridge/bridge.jar）".to_string();
+            "缺少 Java 桥 bridge.jar（可在设置 → 加密机 SDK 中导入 java-bridge 目录）".to_string();
         status.err_type = "BRIDGE_NOT_FOUND".to_string();
         return status;
     };
@@ -231,14 +252,16 @@ pub fn hermes_run(app: &AppHandle, payload: HermesRunInput) -> HermesRunResult {
     let sdk_path = sdk.dir.display().to_string();
     if !sdk.found {
         return fail(
-            format!("未部署加密机 SDK：请把 swsoft_engine.dll 放到 {sdk_path}"),
+            format!(
+                "未部署加密机 SDK：请在设置 → 加密机 SDK 中导入，或把 swsoft_engine.dll 放到 {sdk_path}"
+            ),
             "SDK_NOT_FOUND",
             &sdk_path,
         );
     }
     let Some(jar) = resolve_bridge_jar(app) else {
         return fail(
-            "缺少 Java 桥 bridge.jar（应随安装包部署在 java-bridge/bridge.jar）".to_string(),
+            "缺少 Java 桥 bridge.jar（可在设置 → 加密机 SDK 中导入 java-bridge 目录）".to_string(),
             "BRIDGE_NOT_FOUND",
             &sdk_path,
         );
@@ -319,6 +342,299 @@ fn fail(message: String, err_type: &str, sdk_path: &str) -> HermesRunResult {
         stdout: String::new(),
         stderr: String::new(),
     }
+}
+
+/* ---------------- SDK 导入 / 清除 ---------------- */
+
+/// 弹出原生目录选择框，将选中的 SDK / Java 桥复制到用户数据目录。
+/// 支持选择：sdk 根目录（含 hermes/、lib/）、hermes 目录、java-bridge 目录，
+/// 或旧项目根目录（同时含 sdk/ 与 java-bridge/）。只做本地复制，不上传。
+pub fn sdk_import(app: &AppHandle) -> SdkImportResult {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("选择加密机 SDK 目录（sdk、hermes 或 java-bridge）")
+        .blocking_pick_folder();
+
+    let Some(picked) = picked else {
+        return SdkImportResult {
+            canceled: true,
+            ok: false,
+            source: String::new(),
+            target: String::new(),
+            files: Vec::new(),
+            error: String::new(),
+        };
+    };
+
+    let source = match picked.into_path() {
+        Ok(path) => path,
+        Err(err) => {
+            return SdkImportResult {
+                canceled: false,
+                ok: false,
+                source: String::new(),
+                target: String::new(),
+                files: Vec::new(),
+                error: format!("无法读取所选目录：{err}"),
+            }
+        }
+    };
+
+    match import_sdk_from(app, &source) {
+        Ok((target, files)) => SdkImportResult {
+            canceled: false,
+            ok: true,
+            source: source.display().to_string(),
+            target,
+            files,
+            error: String::new(),
+        },
+        Err(err) => SdkImportResult {
+            canceled: false,
+            ok: false,
+            source: source.display().to_string(),
+            target: String::new(),
+            files: Vec::new(),
+            error: err,
+        },
+    }
+}
+
+fn import_sdk_from(app: &AppHandle, source: &Path) -> Result<(String, Vec<String>), String> {
+    if !source.is_dir() {
+        return Err("所选路径不是目录".to_string());
+    }
+
+    let data_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("无法定位用户数据目录：{e}"))?;
+
+    if let (Ok(canon_src), Ok(canon_data)) = (fs::canonicalize(source), fs::canonicalize(&data_dir))
+    {
+        let sdk_target = canon_data.join("sdk");
+        if canon_src == sdk_target || canon_src.starts_with(&sdk_target) {
+            return Err("所选目录已经是 OfficeBox 的导入目录".to_string());
+        }
+    }
+
+    let hermes_src = find_hermes_dir(source);
+    let lib_src = find_lib_dir(source, hermes_src.as_deref());
+    let bridge_src = find_bridge_jar(source);
+
+    if hermes_src.is_none() && lib_src.is_none() && bridge_src.is_none() {
+        return Err("所选目录未发现 swsoft_engine.dll、lib/*.jar 或 bridge.jar".to_string());
+    }
+
+    if let Some(dir) = hermes_src.as_deref() {
+        if let Some(bad) = check_dll_arch(dir) {
+            return Err(bad);
+        }
+    }
+
+    let mut files: Vec<String> = Vec::new();
+
+    if let Some(dir) = hermes_src.as_deref() {
+        let target = data_dir.join("sdk").join("hermes");
+        copy_tree(dir, &target, dir, &mut files)?;
+    }
+    if let Some(dir) = lib_src.as_deref() {
+        let target = data_dir.join("sdk").join("lib");
+        copy_tree(dir, &target, dir, &mut files)?;
+    }
+    if let Some(jar) = bridge_src.as_deref() {
+        let target = data_dir.join("java-bridge").join("bridge.jar");
+        if let Some(parent) = target.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("创建目录失败 {}：{e}", parent.display()))?;
+        }
+        fs::copy(jar, &target).map_err(|e| format!("复制 bridge.jar 失败：{e}"))?;
+        files.push("bridge.jar".to_string());
+    }
+
+    let target = if hermes_src.is_some() || lib_src.is_some() {
+        data_dir.join("sdk")
+    } else {
+        data_dir.join("java-bridge")
+    };
+
+    Ok((target.display().to_string(), files))
+}
+
+pub fn sdk_clear(app: &AppHandle) -> SdkClearResult {
+    let data_dir = match app.path().app_data_dir() {
+        Ok(dir) => dir,
+        Err(err) => {
+            return SdkClearResult {
+                ok: false,
+                removed: false,
+                target: String::new(),
+                error: format!("无法定位用户数据目录：{err}"),
+            }
+        }
+    };
+    let target = data_dir.join("sdk");
+    if !target.exists() {
+        return SdkClearResult {
+            ok: true,
+            removed: false,
+            target: target.display().to_string(),
+            error: String::new(),
+        };
+    }
+    match fs::remove_dir_all(&target) {
+        Ok(_) => SdkClearResult {
+            ok: true,
+            removed: true,
+            target: target.display().to_string(),
+            error: String::new(),
+        },
+        Err(err) => SdkClearResult {
+            ok: false,
+            removed: false,
+            target: target.display().to_string(),
+            error: format!("删除失败：{err}"),
+        },
+    }
+}
+
+/// 在所选目录中定位 hermes 目录（含 DLL，或 lib 下 jar）
+fn find_hermes_dir(source: &Path) -> Option<PathBuf> {
+    for candidate in [source.join("sdk").join("hermes"), source.join("hermes")] {
+        if !dir_has_sdk(&candidate).is_empty() {
+            return Some(candidate);
+        }
+    }
+    if has_file_with_ext(source, "dll") {
+        return Some(source.to_path_buf());
+    }
+    None
+}
+
+/// 在所选目录中定位 lib 目录（APIP SDK jars）；排除单独的 bridge.jar，避免把 java-bridge 目录当成 lib
+fn find_lib_dir(source: &Path, hermes: Option<&Path>) -> Option<PathBuf> {
+    if hermes == Some(source) {
+        return None;
+    }
+    for candidate in [source.join("sdk").join("lib"), source.join("lib")] {
+        if has_lib_jar(&candidate) {
+            return Some(candidate);
+        }
+    }
+    if has_lib_jar(source) {
+        return Some(source.to_path_buf());
+    }
+    None
+}
+
+fn has_lib_jar(dir: &Path) -> bool {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return false;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_file() {
+            continue;
+        }
+        if let Some(name) = path.file_name().and_then(|item| item.to_str()) {
+            let lower = name.to_lowercase();
+            if lower.ends_with(".jar") && lower != "bridge.jar" {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn find_bridge_jar(source: &Path) -> Option<PathBuf> {
+    for candidate in [
+        source.join("java-bridge").join("bridge.jar"),
+        source.join("bridge.jar"),
+    ] {
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    None
+}
+
+/// 64 位 Java 只能加载 64 位 DLL：检测到 32 位 PE（Machine = 0x014c）时直接拒绝
+fn check_dll_arch(dir: &Path) -> Option<String> {
+    let entries = fs::read_dir(dir).ok()?;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_file() {
+            continue;
+        }
+        let is_dll = path
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .map(|ext| ext.eq_ignore_ascii_case("dll"))
+            .unwrap_or(false);
+        if !is_dll {
+            continue;
+        }
+        if pe_machine(&path) == Some(0x014c) {
+            let name = path
+                .file_name()
+                .and_then(|item| item.to_str())
+                .unwrap_or("DLL");
+            return Some(format!(
+                "{name} 是 32 位 DLL，无法被 64 位 Java 加载，请使用 64 位版本"
+            ));
+        }
+    }
+    None
+}
+
+fn pe_machine(path: &Path) -> Option<u16> {
+    use std::io::{Seek, SeekFrom};
+
+    let mut file = fs::File::open(path).ok()?;
+    let mut dos = [0u8; 64];
+    file.read_exact(&mut dos).ok()?;
+    if &dos[0..2] != b"MZ" {
+        return None;
+    }
+    let offset = u32::from_le_bytes([dos[0x3c], dos[0x3d], dos[0x3e], dos[0x3f]]) as u64;
+    file.seek(SeekFrom::Start(offset)).ok()?;
+    let mut head = [0u8; 6];
+    file.read_exact(&mut head).ok()?;
+    if &head[0..4] != b"PE\0\0" {
+        return None;
+    }
+    Some(u16::from_le_bytes([head[4], head[5]]))
+}
+
+fn copy_tree(
+    src: &Path,
+    dst: &Path,
+    base: &Path,
+    copied: &mut Vec<String>,
+) -> Result<(), String> {
+    fs::create_dir_all(dst).map_err(|e| format!("创建目录失败 {}：{e}", dst.display()))?;
+    let entries = fs::read_dir(src).map_err(|e| format!("读取目录失败 {}：{e}", src.display()))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("读取目录项失败：{e}"))?;
+        let file_type = entry
+            .file_type()
+            .map_err(|e| format!("读取文件类型失败：{e}"))?;
+        if file_type.is_symlink() {
+            continue;
+        }
+        let path = entry.path();
+        let target = dst.join(entry.file_name());
+        if file_type.is_dir() {
+            copy_tree(&path, &target, base, copied)?;
+        } else if file_type.is_file() {
+            fs::copy(&path, &target)
+                .map_err(|e| format!("复制失败 {}：{e}", path.display()))?;
+            let rel = path.strip_prefix(base).unwrap_or(&path);
+            copied.push(rel.display().to_string());
+        }
+    }
+    Ok(())
 }
 
 /* ---------------- Java 检测 ---------------- */

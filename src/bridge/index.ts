@@ -18,6 +18,8 @@ import type {
   HermesStatus,
   HostEntry,
   JavaInfo,
+  SdkClearResult,
+  SdkImportResult,
   NetConfig,
   NetworkEnvInput,
 } from './contracts';
@@ -132,6 +134,14 @@ export const bridge: Bridge = {
   hermesRun(input: HermesRunInput): Promise<HermesRunResult> {
     return invokeCommand<HermesRunResult>('hermes_run', { payload: input });
   },
+
+  importSdk(): Promise<SdkImportResult> {
+    return invokeCommand<SdkImportResult>('sdk_import');
+  },
+
+  clearSdk(): Promise<SdkClearResult> {
+    return invokeCommand<SdkClearResult>('sdk_clear');
+  },
 };
 
 export { inTauri, normalizeError } from './client';
@@ -163,4 +173,6 @@ export type {
   NetworkEnv,
   NetworkEnvInput,
   RuntimeMode,
+  SdkClearResult,
+  SdkImportResult,
 } from './contracts';

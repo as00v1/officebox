@@ -522,3 +522,21 @@
 .sm4-envelope .sm4-field-head .tool-label {
   margin-bottom: 0;
 }
+
+/* ---------- SM4 页头 SDK 快速导入 ---------- */
+
+.sm4-sdk-box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.sm4-sdk-box .sm4-sdk-state {
+  margin-top: 0;
+}
+
+.sm4-sdk-import[hidden] {
+  display: none !important;
+}

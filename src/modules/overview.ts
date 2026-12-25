@@ -1,16 +1,8 @@
 import '../styles/overview.css';
 import type { AppModule } from '../shell/contracts';
 
-const migratedModules = ['网络切换', 'Docker'];
-const plannedModules = [
-  'Hosts 管理',
-  '容器运维',
-  'API 模拟',
-  '报文格式化',
-  '正则测试',
-  '二维码',
-  'Java 检测',
-];
+const migratedModules = ['网络切换', 'Docker', 'Hosts 管理', '报文格式化', '正则测试', '二维码'];
+const plannedModules = ['容器运维', 'API 模拟', 'Java 检测'];
 const allModules = [...migratedModules, ...plannedModules];
 
 const ICONS: Record<string, string> = {
@@ -118,7 +110,7 @@ export const overviewModule: AppModule = {
             </div>
             <div class="ov-chips" id="planned-modules"></div>
             <div class="ov-status-spacer"></div>
-            <p class="ov-note">规划模块按依赖顺序逐个迁移，优先补全 Hosts 管理与容器运维。</p>
+            <p class="ov-note">纯前端工具已迁移完成；容器运维、API 模拟与 Java 检测依赖后端能力，按顺序推进。</p>
           </article>
         </div>
 

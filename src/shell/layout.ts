@@ -12,7 +12,7 @@ export interface LayoutOptions {
   onOpenSettings?: () => void;
 }
 
-const PLANNED_MODULES = ['Hosts 管理', '容器运维', 'API 模拟', '报文格式化', '正则测试', '二维码', 'Java 检测'];
+const PLANNED_MODULES = ['容器运维', 'API 模拟', 'Java 检测'];
 
 const BRAND_MARK = `
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -29,6 +29,13 @@ const ICON_PATHS: Record<string, string> = {
     '<circle cx="9" cy="9" r="6.4"/><path d="M2.6 9h12.8M9 2.6c1.9 1.8 2.9 3.9 2.9 6.4s-1 4.6-2.9 6.4c-1.9-1.8-2.9-3.9-2.9-6.4s1-4.6 2.9-6.4Z"/>',
   docker:
     '<path d="M2.8 6.6 9 3l6.2 3.6v4.9L9 15.1l-6.2-3.6Z"/><path d="M2.8 6.6 9 10.2l6.2-3.6M9 10.2v4.9"/>',
+  hosts:
+    '<rect x="2.8" y="3.2" width="12.4" height="4.2" rx="1.3"/><rect x="2.8" y="10.4" width="12.4" height="4.2" rx="1.3"/><path d="M5.2 5.3h.01M5.2 12.5h.01"/>',
+  format:
+    '<path d="M5 2.6h5.6l2.8 2.8v10H5Z"/><path d="M10.4 2.8v2.8h2.8M7.2 9h4M7.2 11.6h4"/>',
+  regex: '<circle cx="8" cy="8" r="4.6"/><path d="m11.4 11.4 3.4 3.4"/>',
+  qr:
+    '<rect x="2.8" y="2.8" width="5" height="5" rx="1"/><rect x="10.2" y="2.8" width="5" height="5" rx="1"/><rect x="2.8" y="10.2" width="5" height="5" rx="1"/><path d="M10.6 10.6h1.4v1.4h-1.4zM13.8 13.8h1.4v1.4h-1.4zM10.6 14h1M14 10.6v1.2"/>',
 };
 
 const DEFAULT_ICON = '<rect x="2.8" y="2.8" width="12.4" height="12.4" rx="3"/><path d="M6.2 9h5.6"/>';

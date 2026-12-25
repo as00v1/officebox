@@ -1,7 +1,7 @@
 import '../styles/overview.css';
 import type { AppModule } from '../shell/contracts';
 
-const migratedModules = ['网络切换', 'Docker', 'Hosts 管理', '报文格式化', '正则测试', '二维码'];
+const migratedModules = ['网络切换', 'Docker', 'Hosts 管理', '报文格式化', '正则测试', '二维码', 'SM4 加解密'];
 const plannedModules = ['容器运维', 'API 模拟', 'Java 检测'];
 const allModules = [...migratedModules, ...plannedModules];
 
@@ -110,7 +110,7 @@ export const overviewModule: AppModule = {
             </div>
             <div class="ov-chips" id="planned-modules"></div>
             <div class="ov-status-spacer"></div>
-            <p class="ov-note">纯前端工具已迁移完成；容器运维、API 模拟与 Java 检测依赖后端能力，按顺序推进。</p>
+            <p class="ov-note">纯前端工具已全部迁移；容器运维、API 模拟与 Java 检测依赖后端能力，按顺序推进。</p>
           </article>
         </div>
 

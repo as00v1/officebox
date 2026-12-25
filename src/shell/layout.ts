@@ -36,6 +36,7 @@ const ICON_PATHS: Record<string, string> = {
   regex: '<circle cx="8" cy="8" r="4.6"/><path d="m11.4 11.4 3.4 3.4"/>',
   qr:
     '<rect x="2.8" y="2.8" width="5" height="5" rx="1"/><rect x="10.2" y="2.8" width="5" height="5" rx="1"/><rect x="2.8" y="10.2" width="5" height="5" rx="1"/><path d="M10.6 10.6h1.4v1.4h-1.4zM13.8 13.8h1.4v1.4h-1.4zM10.6 14h1M14 10.6v1.2"/>',
+  sm4: '<rect x="3.4" y="8" width="11.2" height="7.2" rx="1.8"/><path d="M5.8 8V5.8a3.2 3.2 0 0 1 6.4 0V8M9 11v1.6"/>',
 };
 
 const DEFAULT_ICON = '<rect x="2.8" y="2.8" width="12.4" height="12.4" rx="3"/><path d="M6.2 9h5.6"/>';

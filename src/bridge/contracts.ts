@@ -6,6 +6,10 @@ export interface AppInfo {
   arch: string;
   debug: boolean;
   uptimeMs: number;
+  buildTime: string;
+  gitCommit: string;
+  tauriVersion: string;
+  rustVersion: string;
 }
 
 /** Rust `AppError` 序列化后的形状 */

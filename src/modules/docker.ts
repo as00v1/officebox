@@ -41,6 +41,9 @@ interface Dom {
   btnStartClient: HTMLButtonElement;
   registrySelect: HTMLSelectElement;
   btnRegistries: HTMLButtonElement;
+  regLabelInput: HTMLInputElement;
+  regIpInput: HTMLInputElement;
+  btnSaveSite: HTMLButtonElement;
   imageRef: HTMLInputElement;
   imageTarget: HTMLElement;
   imageHosts: HTMLElement;
@@ -156,9 +159,15 @@ const PAGE_TEMPLATE = `
         <span id="dk-image-state" class="dk-status" data-tone="idle">待操作</span>
       </div>
       <p class="dk-hint">
-        输入完整镜像地址，格式为 <code>仓库地址/命名空间/镜像:标签</code>（如 <code>registry.example.com/ns/nginx:1.1.1</code>），地址留空自行填写。
-        仓库地址为域名且选择了站点时，拉取 / 推送会临时把该域名解析到站点 IP，结束自动还原；直接写 IP 则不改 hosts。
+        输入完整镜像地址，格式为 <code>仓库地址/命名空间/镜像:标签</code>（如 <code>registry.example.com/ns/nginx:1.1.1</code>）。
+        仓库地址为域名时，使用下方站点 IP 做临时 hosts 映射，结束自动还原；直接写 IP 则不经 hosts。
       </p>
+      <div class="dk-site-row">
+        <span class="dk-target-key">仓库站点</span>
+        <input type="text" id="dk-reg-label" class="dk-input dk-reg-label" placeholder="站点名称（可选）" autocomplete="off" />
+        <input type="text" id="dk-reg-ip" class="dk-input dk-reg-ip" placeholder="站点 IP（如 10.0.0.10）" autocomplete="off" spellcheck="false" />
+        <button id="dk-btn-save-site" type="button" class="dk-btn ghost">保存站点</button>
+      </div>
       <div class="dk-img-row">
         <select id="dk-registry-select" class="dk-input dk-registry-select" title="选择镜像仓库站点"></select>
         <button id="dk-btn-registries" type="button" class="dk-btn ghost">管理站点</button>
@@ -243,6 +252,9 @@ export const dockerModule: AppModule = {
       btnStartClient: q<HTMLButtonElement>(container, '#dk-btn-start-client'),
       registrySelect: q<HTMLSelectElement>(container, '#dk-registry-select'),
       btnRegistries: q<HTMLButtonElement>(container, '#dk-btn-registries'),
+      regLabelInput: q<HTMLInputElement>(container, '#dk-reg-label'),
+      regIpInput: q<HTMLInputElement>(container, '#dk-reg-ip'),
+      btnSaveSite: q<HTMLButtonElement>(container, '#dk-btn-save-site'),
       imageRef: q<HTMLInputElement>(container, '#dk-image-ref'),
       imageTarget: q<HTMLElement>(container, '#dk-image-target'),
       imageHosts: q<HTMLElement>(container, '#dk-image-hosts'),
@@ -537,6 +549,46 @@ export const dockerModule: AppModule = {
       }
     }
 
+    function syncSiteInputs(): void {
+      const reg = selectedRegistry();
+      dom.regLabelInput.value = reg ? reg.label : '';
+      dom.regIpInput.value = reg ? reg.ip : '';
+    }
+
+    async function saveInlineSite(): Promise<void> {
+      const ip = dom.regIpInput.value.trim();
+      const labelInput = dom.regLabelInput.value.trim();
+      if (!isValidIp(ip)) {
+        toast('请填写合法的站点 IP（如 10.0.0.10）', 'error');
+        dom.regIpInput.focus();
+        return;
+      }
+      const current = selectedRegistry();
+      let selectedId: string;
+      if (current) {
+        current.label = labelInput || current.label || `站点 ${registries.indexOf(current) + 1}`;
+        current.ip = ip;
+        selectedId = current.id;
+      } else {
+        const created: DockerRegistry = {
+          id: newRegistryId(),
+          label: labelInput || `站点 ${registries.length + 1}`,
+          ip,
+        };
+        registries.push(created);
+        selectedId = created.id;
+      }
+      settings().dockerRegistryId = selectedId;
+      settings().dockerRegistries = registries.map((r) => ({ ...r }));
+      await persistConfig();
+      if (disposed) return;
+      renderRegistrySelect();
+      dom.registrySelect.value = selectedId;
+      syncSiteInputs();
+      updateImageTarget();
+      toast('站点已保存', 'success');
+    }
+
     function buildTarget(): TargetResult {
       const reg = selectedRegistry();
       const raw = dom.imageRef.value.trim();
@@ -671,6 +723,7 @@ export const dockerModule: AppModule = {
       await persistConfig();
       if (disposed) return;
       renderRegistrySelect();
+      syncSiteInputs();
       updateImageTarget();
       closeRegistriesModal();
       toast(cleaned.length ? '站点已保存' : '已清空站点配置', 'success');
@@ -856,6 +909,15 @@ export const dockerModule: AppModule = {
       void refreshClientStatus();
     });
     dom.btnRegistries.addEventListener('click', openRegistriesModal);
+    dom.btnSaveSite.addEventListener('click', () => {
+      void saveInlineSite();
+    });
+    dom.regIpInput.addEventListener('keydown', (evt) => {
+      if (evt.key === 'Enter') {
+        evt.preventDefault();
+        void saveInlineSite();
+      }
+    });
     dom.btnAddReg.addEventListener('click', () => {
       syncRegRowsFromDom();
       regRows.push({ id: newRegistryId(), label: '', ip: '' });
@@ -879,6 +941,7 @@ export const dockerModule: AppModule = {
       const reg = selectedRegistry();
       if (reg) settings().dockerRegistryId = reg.id;
       void persistConfig();
+      syncSiteInputs();
       updateImageTarget();
     });
     dom.imageRef.addEventListener('input', updateImageTarget);
@@ -923,6 +986,7 @@ export const dockerModule: AppModule = {
       if (disposed) return;
       registries = readRegistries();
       renderRegistrySelect();
+      syncSiteInputs();
       updateImageTarget();
 
       try {

@@ -13,6 +13,10 @@ pub struct AppInfo {
     arch: &'static str,
     debug: bool,
     uptime_ms: u64,
+    build_time: &'static str,
+    git_commit: &'static str,
+    tauri_version: &'static str,
+    rust_version: &'static str,
 }
 
 #[tauri::command]
@@ -26,6 +30,10 @@ pub fn app_info(app: AppHandle, state: State<'_, AppState>) -> AppInfo {
         arch: std::env::consts::ARCH,
         debug: cfg!(debug_assertions),
         uptime_ms: state.uptime_ms(),
+        build_time: env!("OFFICEBOX_BUILD_TIME"),
+        git_commit: env!("OFFICEBOX_GIT_COMMIT"),
+        tauri_version: env!("OFFICEBOX_TAURI_VERSION"),
+        rust_version: env!("OFFICEBOX_RUSTC_VERSION"),
     }
 }
 

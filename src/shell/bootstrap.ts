@@ -3,6 +3,7 @@ import { modules } from '../modules';
 import type { RuntimeSnapshot } from './contracts';
 import { createLayout } from './layout';
 import { createRouter } from './router';
+import { createSettingsDialog } from './settings';
 
 async function detectRuntime(): Promise<{
   snapshot: RuntimeSnapshot;
@@ -31,7 +32,10 @@ async function detectRuntime(): Promise<{
 }
 
 export async function bootstrap(root: HTMLElement): Promise<void> {
-  const layout = createLayout(root, modules);
+  const settings = createSettingsDialog(root, bridge);
+  const layout = createLayout(root, modules, {
+    onOpenSettings: () => settings.open(),
+  });
   const { snapshot, versionLabel } = await detectRuntime();
   layout.setVersion(versionLabel);
 

@@ -63,7 +63,7 @@ export const overviewModule: AppModule = {
               <li>页面只通过 <code>src/bridge</code> 访问后端</li>
               <li>Rust 命令保持薄，系统能力落 <code>src-tauri/src/services</code></li>
               <li>功能按模块注册，独立挂载与逆序清理</li>
-              <li>正式版启动时自动请求管理员权限（UAC）</li>
+              <li>管理员权限由程序清单在启动时直接申请（UAC），无需重启进程</li>
             </ul>
           </article>
 

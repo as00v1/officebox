@@ -19,8 +19,9 @@ officebox-tauri/
 │   │   └── index.ts                              # bridge 单例
 │   ├── shell/                                    # 壳层
 │   │   ├── contracts.ts                          # AppModule / ModuleContext / RuntimeSnapshot
-│   │   ├── layout.ts                             # 侧栏 / 顶栏（运行状态只在概览页展示）
+│   │   ├── layout.ts                             # 侧栏 / 顶栏（运行状态只在概览页展示，左下角设置入口）
 │   │   ├── router.ts                             # hash 路由（#/<id>）+ 模块挂载/清理
+│   │   ├── settings.ts                           # 设置弹窗（关于页：版本与编译信息）
 │   │   └── bootstrap.ts                          # 启动流程与运行时探测
 │   ├── modules/
 │   │   ├── index.ts                              # 模块注册表
@@ -35,6 +36,7 @@ officebox-tauri/
 │       └── docker.css                            # Docker 模块样式
 └── src-tauri/
     ├── Cargo.toml / build.rs / tauri.conf.json
+    ├── app.manifest                              # requireAdministrator 清单 + 编译信息注入
     ├── capabilities/default.json                 # 最小权限：只开 core:default
     ├── icons/                                    # 构建前自动生成（不入库，npm run icons）
     └── src/
@@ -61,7 +63,7 @@ officebox-tauri/
 3. **清理成对**：模块内注册的定时器、事件订阅都走 `onCleanup`；`mount` 抛错时壳层展示错误卡片，不拖垮壳层。
 4. **Rust 命令薄**：`commands/` 只做参数校验与类型转换；进程、Docker、Hosts、网络、本地 HTTP 模拟等放 `services/`。
 5. **权限最小化**：`capabilities/default.json` 只开 `core:default`；不暴露通用 shell / fs / http，按模块加专用 command。
-6. **启动提权**：正式版每次启动检测管理员身份，非管理员时通过 UAC 自动提权重启；开发构建跳过自动提权，保留页内手动提权入口。
+6. **启动提权**：可执行文件内嵌 `requireAdministrator` 清单，启动瞬间由 Windows 直接弹出 UAC，不再先启动再关闭重启；页内仍保留手动提权入口兜底。
 7. **资源外置**：jar / SDK 后续走 `resources` 或 `externalBin`，不打包 JRE。
 
 ## 环境要求
@@ -117,12 +119,12 @@ git push --follow-tags
 
 ## 当前状态
 
-- 已就绪：Tauri 2 配置、单实例、窗口状态恢复、类型化 bridge、hash 路由、模块生命周期、概览自检页、统一错误结构、图标生成。
+- 已就绪：Tauri 2 配置、单实例、窗口状态恢复、类型化 bridge、hash 路由、模块生命周期、概览自检页、统一错误结构、图标生成、左下角设置（关于页展示版本 / Git 提交 / 编译时间 / Tauri 与 Rust 版本）、启动直接 UAC（app.manifest）。
 - 已迁移：**网络切换**（网卡/当前配置读取、环境 CRUD、静态 IP/掩码/网关/DNS 切换、Hosts 受管区段应用/备份/恢复/预览、盒子档位提示与连通性轮询、超时回读确认、管理员检测与启动自动提权/页内手动提权）。
   - 后端：`services/ps.rs`（常驻 PowerShell 宿主，复用一个进程避免低端 CPU 每次启动开销）、`services/net.rs`、`services/config.rs`、`services/sys.rs`。
   - 前端：`modules/network.ts` + `styles/network.css`，配置落 `%APPDATA%\com.officebox.app\config.json`（默认不带任何预置内网环境，避免仓库泄露敏感地址；新装后自行新建）。
 - 已迁移：**Docker**（系统服务状态检查与按依赖顺序一键启动、客户端路径探测/保存/一键启动/进程检测、镜像仓库拉取/推送、任务进度流式日志与取消、按站点临时写入 hosts 并在结束后自动还原）。
   - 后端：`services/docker.rs`（短查询复用共享命令宿主，启动服务用独立宿主避免阻塞；镜像任务同一时间只允许一个）、`commands/docker.rs`。
-  - 前端：`modules/docker.ts` + `styles/docker.css`；仓库站点列表存本机 `config.json` 的 `settings.dockerRegistries`（**代码仓库不预置任何内网 IP**，首次使用在页面「管理站点」录入）。
+  - 前端：`modules/docker.ts` + `styles/docker.css`；镜像仓库卡片内可直接填写站点名称与 IP（也可在「管理站点」维护多个），站点列表存本机 `config.json` 的 `settings.dockerRegistries`（**代码仓库不预置任何内网地址**）。
 - 未迁移：Hosts 独立管理、容器运维、API 模拟、报文格式化、正则测试、二维码、Java 检测。
 - 待补：CSP 收紧、日志插件、托盘/自启、旧 Electron 版 `data/config.json` 导入、CI 构建与便携包脚本。

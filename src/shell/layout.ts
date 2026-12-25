@@ -27,7 +27,22 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export function createLayout(root: HTMLElement, modules: readonly AppModule[]): Layout {
+const GEAR_ICON = `
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3" />
+    <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9A1.7 1.7 0 0 0 10.03 3.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01A1.7 1.7 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03Z" />
+  </svg>
+`;
+
+export interface LayoutOptions {
+  onOpenSettings?: () => void;
+}
+
+export function createLayout(
+  root: HTMLElement,
+  modules: readonly AppModule[],
+  options: LayoutOptions = {},
+): Layout {
   root.replaceChildren();
 
   const shell = el('div', 'shell');
@@ -41,7 +56,14 @@ export function createLayout(root: HTMLElement, modules: readonly AppModule[]): 
 
   const nav = el('nav', 'nav');
   nav.setAttribute('aria-label', '主导航');
-  const footer = el('div', 'sidebar-foot', '办公盒子');
+  const footer = el('div', 'sidebar-foot');
+  const settingsButton = el('button', 'sidebar-settings');
+  settingsButton.type = 'button';
+  settingsButton.title = '设置';
+  settingsButton.innerHTML = `${GEAR_ICON}<span>设置</span>`;
+  settingsButton.addEventListener('click', () => options.onOpenSettings?.());
+  const versionText = el('span', 'sidebar-version', '办公盒子');
+  footer.append(settingsButton, versionText);
   sidebar.append(brand, nav, footer);
 
   const workspace = el('section', 'workspace');
@@ -83,7 +105,7 @@ export function createLayout(root: HTMLElement, modules: readonly AppModule[]): 
     },
 
     setVersion(versionLabel) {
-      footer.textContent = versionLabel ?? '办公盒子';
+      versionText.textContent = versionLabel ?? '办公盒子';
     },
   };
 }

@@ -60,10 +60,17 @@ jobs:
             fi
           fi
 
+      - name: Read package version
+        id: pkg
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Upload installers
         uses: actions/upload-artifact@v7
         with:
-          name: officebox-windows-${{ github.sha }}
+          name: officebox-windows-v${{ steps.pkg.outputs.version }}
           if-no-files-found: error
           retention-days: 14
           path: |

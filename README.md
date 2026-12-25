@@ -90,7 +90,7 @@ npm run tauri:build    :: 构建安装包（正式包建议放 CI）
 `.github/workflows/build-desktop.yml` 在 GitHub 的 `windows-latest` 上完成编译并上传安装包，本机无需安装 Rust 与 VS Build Tools。
 
 - 仅手动触发：仓库 **Actions → Build Desktop → Run workflow**（推送代码、打 tag 均不自动构建）
-- 产物位置：该次运行的 **Artifacts → officebox-windows-<sha>**（仅 NSIS `setup.exe`）
+- 产物位置：该次运行的 **Artifacts → officebox-windows-v<版本号>**（如 v1.4.0，仅 NSIS `setup.exe`）
 - 首次构建约 6–12 分钟（下载并编译 Tauri 依赖），之后有 Cargo 缓存会快不少
 
 ## 版本规则

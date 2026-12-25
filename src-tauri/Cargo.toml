@@ -1,6 +1,6 @@
 [package]
 name = "officebox"
-version = "1.4.1"
+version = "1.5.0"
 description = "OfficeBox 桌面端 · Tauri 2 全新架构"
 authors = ["JIAY"]
 edition = "2021"

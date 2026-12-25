@@ -140,7 +140,7 @@ function hostsToText(hosts?: HostEntry[]): string {
 const PAGE_TEMPLATE = `
   <section class="net-page">
     <header class="page-head">
-      <p class="eyebrow">网络切换</p>
+      <p class="eyebrow">网络切换 · NETWORK</p>
       <h1>网络环境</h1>
       <p class="lede">一键切换 IP / 网关 / DNS，并按环境应用 Hosts 映射。</p>
     </header>
@@ -172,7 +172,7 @@ const PAGE_TEMPLATE = `
     <article class="card net-card">
       <div class="net-card-head">
         <h2>网络环境</h2>
-        <button id="net-btn-add-env" type="button" class="net-btn primary">＋ 新建环境</button>
+        <button id="net-btn-add-env" type="button" class="net-btn primary"><svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3.5v11M3.5 9h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>新建环境</button>
       </div>
       <div id="net-env-list" class="net-env-list"></div>
     </article>
@@ -180,7 +180,7 @@ const PAGE_TEMPLATE = `
     <article class="card net-card">
       <div class="net-card-head">
         <h2>Hosts 文件</h2>
-        <button id="net-btn-restore-hosts" type="button" class="net-btn ghost">恢复上次备份</button>
+        <button id="net-btn-restore-hosts" type="button" class="net-btn ghost"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 9a5.4 5.4 0 1 1-1.6-3.9"/><path d="M14.5 2.8v3h-3"/></g></svg>恢复上次备份</button>
       </div>
       <p class="net-hint">
         切换环境时自动备份原 hosts（保留最近 10 份，位于应用数据目录 backups/），
@@ -597,29 +597,30 @@ export const networkModule: AppModule = {
         card.className = 'net-env-item' + (isCurrent ? ' current' : '');
 
         const hostsCount = (env.hosts ?? []).length;
-        const infoRows: Array<[string, string]> = [
-          ['IP', env.ip || '—'],
-          ['掩码', env.mask || '—'],
-          ['网关', env.gateway || '—'],
-          ['DNS', [env.dns1, env.dns2].filter(Boolean).join(', ') || '—'],
-          ['Hosts', hostsCount ? `${hostsCount} 条` : '无'],
+        const details = [
+          env.adapter || '默认网卡',
+          `${env.ip || '—'} / ${env.mask || '—'}`,
+          `网关 ${env.gateway || '—'}`,
+          `DNS ${[env.dns1, env.dns2].filter(Boolean).join(' / ') || '—'}`,
+          `Hosts ${hostsCount ? `${hostsCount} 条` : '无'}`,
         ];
+        if (env.boxLabel) details.push(`盒子 ${env.boxLabel}`);
+        const detailText = details.join(' · ');
 
         card.innerHTML = `
-          <div class="net-env-head">
-            <div class="net-env-name">
-              ${escHtml(env.name)}
-              ${isCurrent ? '<span class="net-env-badge">当前</span>' : ''}
+          <div class="net-env-main">
+            <div class="net-env-title">
+              <span class="net-env-name">${escHtml(env.name)}</span>
+              ${isCurrent ? '<span class="net-env-badge">当前环境</span>' : ''}
             </div>
-          </div>
-          ${env.boxLabel ? `<span class="net-env-box">⇄ 盒子：${escHtml(env.boxLabel)}</span>` : ''}
-          <div class="net-env-meta">
-            ${infoRows.map(([key, value]) => `<div><b>${key}</b> ${escHtml(value)}</div>`).join('')}
+            <p class="net-env-detail" title="${escHtml(detailText)}">${escHtml(detailText)}</p>
           </div>
           <div class="net-env-actions">
-            <button type="button" class="net-btn primary" data-act="switch">切换</button>
-            <button type="button" class="net-btn ghost" data-act="edit">编辑</button>
-            <button type="button" class="net-btn danger-text" data-act="del">删除</button>
+            <button type="button" class="${isCurrent ? 'net-btn soft' : 'net-btn primary'}" data-act="switch" title="${
+              isCurrent ? '重新应用当前环境' : '应用该环境'
+            }">${isCurrent ? '已应用' : '应用'}</button>
+            <button type="button" class="net-btn quiet" data-act="edit">编辑</button>
+            <button type="button" class="net-btn quiet danger-text" data-act="del">删除</button>
           </div>
         `;
 

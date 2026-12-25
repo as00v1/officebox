@@ -32,6 +32,7 @@ interface TargetResult {
 
 interface Dom {
   clientStatus: HTMLElement;
+  cliStateText: HTMLElement;
   svcList: HTMLElement;
   btnRefresh: HTMLButtonElement;
   btnStartAll: HTMLButtonElement;
@@ -118,66 +119,69 @@ function hostName(host: string): string {
 const PAGE_TEMPLATE = `
   <section class="dk-page">
     <header class="page-head">
-      <p class="eyebrow">Docker 工具</p>
+      <p class="eyebrow">Docker 工具 · CONTAINER</p>
       <h1>Docker 服务与镜像</h1>
       <p class="lede">检查 / 启动 Docker 系统服务与客户端，向镜像仓库拉取或推送镜像；服务与 Hosts 操作需要管理员权限。</p>
     </header>
 
-    <article class="card dk-card">
-      <div class="dk-card-head">
-        <h2>Docker 系统服务</h2>
-        <div class="dk-head-actions">
-          <button id="dk-btn-refresh" type="button" class="dk-btn ghost">刷新状态</button>
-          <button id="dk-btn-start-all" type="button" class="dk-btn primary">一键启动全部服务</button>
+    <div class="dk-row dk-row-top">
+      <article class="card dk-card dk-svc-card">
+        <div class="dk-card-head">
+          <h2>Docker 系统服务</h2>
+          <div class="dk-head-actions">
+            <button id="dk-btn-refresh" type="button" class="dk-btn ghost small">刷新状态</button>
+            <button id="dk-btn-start-all" type="button" class="dk-btn primary small">一键启动全部服务</button>
+          </div>
         </div>
-      </div>
-      <p class="dk-hint">Docker Desktop 依赖以下服务：vmms → HvHost / hidserv / vmcompute → com.docker.service（一键启动按真实依赖顺序执行）。</p>
-      <div id="dk-svc-list" class="dk-svc-list">
-        <div class="dk-hint">正在加载服务状态…</div>
-      </div>
-    </article>
-
-    <article class="card dk-card">
-      <div class="dk-card-head">
-        <h2>Docker 客户端</h2>
-        <div class="dk-head-actions">
-          <span id="dk-client-status" class="dk-status">客户端：—</span>
-          <button id="dk-btn-start-client" type="button" class="dk-btn primary">一键启动 Docker</button>
+        <p class="dk-hint">Docker Desktop 依赖以下服务：vmms → HvHost / hidserv / vmcompute → com.docker.service（一键启动按真实依赖顺序执行）。</p>
+        <div id="dk-svc-list" class="dk-svc-list">
+          <div class="dk-hint">正在加载服务状态…</div>
         </div>
-      </div>
-      <p class="dk-hint">配置 Docker 客户端可执行文件路径（如 Docker Desktop.exe），留空时自动探测常见安装位置。</p>
-      <div class="dk-client-row">
-        <input type="text" id="dk-client-path" class="dk-input" placeholder="如：C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe" />
-        <button id="dk-btn-probe" type="button" class="dk-btn ghost">自动探测</button>
-        <button id="dk-btn-save-path" type="button" class="dk-btn ghost">保存路径</button>
-      </div>
-    </article>
+      </article>
 
-    <article class="card dk-card">
+      <article class="card dk-card dk-cli-card">
+        <div class="dk-card-head">
+          <h2>Docker 客户端</h2>
+          <span id="dk-client-status" class="dk-cli-status">客户端：—</span>
+        </div>
+        <p class="dk-hint">配置 Docker 客户端可执行文件路径（如 Docker Desktop.exe），留空时自动探测常见安装位置。</p>
+        <input type="text" id="dk-client-path" class="dk-input dk-client-path" placeholder="留空自动探测 · Docker Desktop.exe" />
+        <div class="dk-client-actions">
+          <button id="dk-btn-probe" type="button" class="dk-btn ghost small">自动探测</button>
+          <button id="dk-btn-save-path" type="button" class="dk-btn ghost small">保存路径</button>
+        </div>
+        <button id="dk-btn-start-client" type="button" class="dk-btn primary dk-client-start">一键启动 Docker</button>
+        <div class="dk-cli-state-block">
+          <span class="dk-cli-state-label">客户端状态</span>
+          <span class="dk-cli-state-value" id="dk-cli-state-text">读取中…</span>
+        </div>
+      </article>
+    </div>
+
+    <article class="card dk-card dk-img-card">
       <div class="dk-card-head">
         <h2>镜像仓库同步</h2>
         <span id="dk-image-state" class="dk-status" data-tone="idle">待操作</span>
       </div>
       <p class="dk-hint">
-        输入完整镜像地址，格式为 <code>仓库地址/命名空间/镜像:标签</code>（如 <code>registry.example.com/ns/nginx:1.1.1</code>）。
-        仓库地址为域名时，使用下方站点 IP 做临时 hosts 映射，结束自动还原；直接写 IP 则不经 hosts。
+        输入完整镜像地址（格式：<code>仓库地址/命名空间/镜像:标签</code>）。仓库地址为域名时，使用下方站点 IP 做临时 hosts 映射，完成自动还原；直接写 IP 则不改 hosts。
       </p>
-      <div class="dk-site-row">
-        <span class="dk-target-key">仓库站点</span>
+      <div class="dk-field-row">
+        <span class="dk-field-label">仓库站点</span>
         <input type="text" id="dk-reg-label" class="dk-input dk-reg-label" placeholder="站点名称（可选）" autocomplete="off" />
         <input type="text" id="dk-reg-ip" class="dk-input dk-reg-ip" placeholder="站点 IP（如 10.0.0.10）" autocomplete="off" spellcheck="false" />
-        <button id="dk-btn-save-site" type="button" class="dk-btn ghost">保存站点</button>
+        <button id="dk-btn-save-site" type="button" class="dk-btn ghost small">保存站点</button>
       </div>
-      <div class="dk-img-row">
+      <div class="dk-field-row">
+        <span class="dk-field-label">镜像地址</span>
         <select id="dk-registry-select" class="dk-input dk-registry-select" title="选择镜像仓库站点"></select>
-        <button id="dk-btn-registries" type="button" class="dk-btn ghost">管理站点</button>
+        <button id="dk-btn-registries" type="button" class="dk-btn ghost small">管理站点</button>
         <input type="text" id="dk-image-ref" class="dk-input dk-image-ref" value="" placeholder="registry.example.com/ns/nginx:1.1.1" autocomplete="off" spellcheck="false" />
       </div>
-      <div class="dk-target-line">
+      <div class="dk-target-bar">
         <span class="dk-target-key">目标地址</span>
-        <code id="dk-image-target">—</code>
-      </div>
-      <div class="dk-target-line">
+        <code id="dk-image-target" class="dk-target-value is-empty">—</code>
+        <span class="dk-target-sep" aria-hidden="true"></span>
         <span class="dk-target-key">hosts</span>
         <span id="dk-image-hosts" class="dk-hosts-text">—（填写域名并选择站点后，拉取 / 推送时临时写入，完成后还原）</span>
       </div>
@@ -185,7 +189,7 @@ const PAGE_TEMPLATE = `
         <button id="dk-btn-pull" type="button" class="dk-btn primary">拉取到本地</button>
         <button id="dk-btn-push" type="button" class="dk-btn ghost">推送到仓库</button>
         <button id="dk-btn-cancel" type="button" class="dk-btn ghost" disabled>取消</button>
-        <button id="dk-btn-clear-log" type="button" class="dk-btn ghost">清空日志</button>
+        <button id="dk-btn-clear-log" type="button" class="dk-btn ghost dk-push-right">清空日志</button>
       </div>
       <pre id="dk-image-log" class="dk-log" aria-live="polite">等待操作…</pre>
     </article>
@@ -219,7 +223,7 @@ const PAGE_TEMPLATE = `
 
 export const dockerModule: AppModule = {
   id: 'docker',
-  title: 'Docker',
+  title: 'Docker 工具',
   summary: 'Docker 系统服务、客户端启动与镜像仓库拉取/推送',
 
   mount({ container, runtime, onCleanup }) {
@@ -243,6 +247,7 @@ export const dockerModule: AppModule = {
 
     const dom: Dom = {
       clientStatus: q<HTMLElement>(container, '#dk-client-status'),
+      cliStateText: q<HTMLElement>(container, '#dk-cli-state-text'),
       svcList: q<HTMLElement>(container, '#dk-svc-list'),
       btnRefresh: q<HTMLButtonElement>(container, '#dk-btn-refresh'),
       btnStartAll: q<HTMLButtonElement>(container, '#dk-btn-start-all'),
@@ -353,14 +358,15 @@ export const dockerModule: AppModule = {
         const lastError = serviceErrors.get(svc.name);
         if (lastError) metaParts.push('⚠ ' + lastError);
         const item = document.createElement('div');
-        item.className = 'dk-svc-item';
+        item.className = `dk-svc-item ${running ? 'is-running' : missing ? 'is-missing' : 'is-stopped'}`;
         item.innerHTML = `
+          <span class="dk-svc-dot"></span>
           <span class="dk-svc-name">${escHtml(svc.name)}</span>
           <span class="dk-svc-meta">${escHtml(metaParts.filter(Boolean).join(' · '))}</span>
           <span class="dk-svc-badge ${meta.cls}">${meta.text}</span>
-          <button type="button" class="dk-btn small ${running ? 'ghost' : 'primary'}" data-svc-start="${escHtml(
-            svc.name,
-          )}" ${running || missing ? 'disabled' : ''}>
+          <button type="button" class="dk-btn small ${
+            running ? 'ghost is-done' : missing ? 'ghost' : 'primary'
+          }" data-svc-start="${escHtml(svc.name)}" ${running || missing ? 'disabled' : ''}>
             ${running ? '已运行' : missing ? '不可用' : '启动'}
           </button>
         `;
@@ -444,19 +450,26 @@ export const dockerModule: AppModule = {
 
     async function refreshClientStatus(): Promise<void> {
       const path = dom.clientPath.value.trim();
-      dom.clientStatus.className = 'dk-status';
+      dom.clientStatus.className = 'dk-cli-status';
       if (!path) {
-        dom.clientStatus.textContent = '客户端：未配置';
+        dom.clientStatus.textContent = '未配置路径';
+        dom.cliStateText.textContent = '未配置路径 · 填写后自动探测';
         return;
       }
-      dom.clientStatus.textContent = '客户端：检测中…';
+      dom.clientStatus.textContent = '检测中…';
+      dom.cliStateText.textContent = '检测中…';
       try {
         const status = await bridge.checkDockerClient(path);
         if (disposed) return;
-        dom.clientStatus.textContent = status.running ? 'Docker 客户端：运行中' : 'Docker 客户端：未运行';
-        dom.clientStatus.className = `dk-status ${status.running ? 'ok' : 'warn'}`;
+        dom.clientStatus.textContent = status.running ? '客户端运行中' : '客户端未运行';
+        dom.clientStatus.className = `dk-cli-status ${status.running ? 'ok' : 'warn'}`;
+        dom.cliStateText.textContent = status.running
+          ? '运行中 · 可使用镜像仓库同步'
+          : '未运行 · 启动后可使用镜像仓库同步';
       } catch {
-        if (!disposed) dom.clientStatus.textContent = '客户端：—';
+        if (disposed) return;
+        dom.clientStatus.textContent = '—';
+        dom.cliStateText.textContent = '未获取到客户端状态';
       }
     }
 

@@ -1,7 +1,8 @@
-/* 网络切换模块样式：沿用全局设计令牌，低饱和、强对比 */
+/* 网络切换模块样式：Ardot 设计稿 02（白蓝低饱和） */
 
 .net-page {
-  max-width: 1120px;
+  width: 100%;
+  max-width: 1280px;
   margin: 0 auto;
 }
 
@@ -14,12 +15,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .net-card-head h2 {
-  font-size: 14px;
+  color: var(--text);
+  font-size: 15px;
   font-weight: 600;
+  line-height: 22px;
 }
 
 .net-adapter-row {
@@ -29,27 +32,33 @@
 }
 
 .net-muted-label {
-  color: var(--muted);
-  font-size: 12.5px;
+  color: var(--faint);
+  font-size: 12px;
 }
 
 .net-select,
 .net-field input,
 .net-field select,
 .net-field textarea {
-  padding: 6px 10px;
-  border: 1px solid var(--border);
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   background: #fff;
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   outline: none;
 }
 
+.net-field textarea {
+  height: auto;
+  padding: 8px 10px;
+}
+
 .net-select {
-  min-width: 220px;
-  max-width: 360px;
+  min-width: 180px;
+  max-width: 320px;
 }
 
 .net-select:focus,
@@ -64,15 +73,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 14px;
+  gap: 5px;
+  height: 32px;
+  padding: 0 14px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.net-btn svg {
+  flex: none;
 }
 
 .net-btn:disabled {
@@ -80,9 +95,15 @@
   cursor: default;
 }
 
+.net-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
 .net-btn.primary {
   background: var(--accent);
   color: #fff;
+  font-weight: 500;
 }
 
 .net-btn.primary:hover:not(:disabled) {
@@ -90,13 +111,34 @@
 }
 
 .net-btn.ghost {
-  border-color: var(--border);
+  border-color: var(--border-input);
   background: #fff;
   color: var(--text-secondary);
 }
 
 .net-btn.ghost:hover:not(:disabled) {
-  background: #f1f3f5;
+  background: var(--surface-hover);
+}
+
+.net-btn.soft {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 500;
+}
+
+.net-btn.soft:hover:not(:disabled) {
+  background: #e0ebf4;
+}
+
+.net-btn.quiet {
+  padding: 0 8px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.net-btn.quiet:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
 .net-btn.danger-text {
@@ -105,32 +147,40 @@
 
 .net-btn.danger-text:hover:not(:disabled) {
   background: #fbefed;
+  color: #a1453a;
 }
+
+/* ---------- 当前网络指标 ---------- */
 
 .net-status-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 10px;
 }
 
 .net-status-item {
-  padding: 12px 14px;
-  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 12px;
   border-radius: 10px;
-  background: #f7f9fc;
+  background: var(--surface-soft);
+  text-align: center;
 }
 
 .net-status-item .label {
-  display: block;
-  margin-bottom: 5px;
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 16px;
 }
 
 .net-status-item .value {
+  color: var(--text);
   font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 20px;
   overflow-wrap: anywhere;
 }
 
@@ -143,104 +193,119 @@
 }
 
 .net-status-item .value.env-hit {
-  color: var(--accent);
-  font-weight: 700;
+  color: var(--accent-strong);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .net-status-item .value.env-miss {
   color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
 }
 
-.net-env-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 14px;
-}
-
-.net-env-item {
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: #fbfcfe;
-}
-
-.net-env-item.current {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.net-env-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.net-env-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.net-env-badge {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: #fff;
-  font-size: 11px;
+#net-st-mode {
+  font-family: var(--font-sans);
+  font-size: 13px;
   font-weight: 500;
 }
 
-.net-env-box {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 2px 8px;
-  border: 1px solid var(--warn-border);
-  border-radius: var(--radius-pill);
-  background: var(--warn-bg);
-  color: var(--warn);
-  font-size: 11.5px;
+/* ---------- 环境列表 ---------- */
+
+.net-env-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.net-env-meta {
-  margin-top: 8px;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.9;
+.net-env-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
 }
 
-.net-env-meta b {
+.net-env-item.current {
+  border-color: #c9d9e7;
+  background: #f7fafd;
+}
+
+.net-env-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.net-env-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.net-env-name {
   color: var(--text);
+  font-size: 14px;
   font-weight: 600;
+  line-height: 20px;
+}
+
+.net-env-badge {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.net-env-detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.3px;
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .net-env-actions {
   display: flex;
-  gap: 8px;
-  margin-top: 14px;
+  flex: none;
+  align-items: center;
+  gap: 2px;
 }
 
 .net-hint {
   margin: 0;
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.7;
+  font-size: 12px;
+  line-height: 18px;
 }
 
+/* ---------- Hosts 预览（浅色代码块） ---------- */
+
 .net-hosts-preview {
-  max-height: 220px;
-  margin: 12px 0 0;
-  padding: 14px 16px;
+  max-height: 240px;
+  margin: 10px 0 0;
+  padding: 12px 14px;
   overflow: auto;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #1f2933;
-  color: #d6e2ee;
+  background: var(--surface-soft);
+  color: #3f4b57;
   font-family: var(--font-mono);
   font-size: 12.5px;
-  line-height: 1.65;
+  line-height: 20px;
   white-space: pre;
   user-select: text;
 }
@@ -273,17 +338,17 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(31, 41, 51, 0.38);
+  background: rgba(23, 32, 42, 0.55);
 }
 
 .net-modal-panel {
   width: min(680px, 100%);
   max-height: calc(100vh - 48px);
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 18px 48px rgba(31, 41, 51, 0.18);
+  box-shadow: 0 28px 70px rgba(13, 26, 41, 0.32);
 }
 
 .net-modal-panel.narrow {
@@ -294,19 +359,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
+  padding: 16px 18px 16px 22px;
+  border-bottom: 1px solid var(--divider);
 }
 
 .net-modal-head h3 {
   margin: 0;
-  font-size: 15px;
+  color: var(--text);
+  font-size: 15.5px;
   font-weight: 600;
 }
 
 .net-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 28px;
   height: 28px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -317,12 +387,12 @@
 }
 
 .net-modal-close:hover {
-  background: #f1f3f5;
+  background: var(--surface-hover);
   color: var(--text);
 }
 
 .net-modal-body {
-  padding: 18px 20px 20px;
+  padding: 18px 22px 20px;
 }
 
 .net-modal-foot {
@@ -467,7 +537,7 @@
   padding: 10px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #f5f7fb;
+  background: var(--surface-soft);
   font-size: 13px;
   line-height: 1.6;
   text-align: left;
@@ -548,7 +618,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  box-shadow: 0 8px 24px rgba(31, 41, 51, 0.14);
+  box-shadow: var(--shadow-pop);
   color: var(--text);
   font-size: 13px;
   line-height: 1.6;
@@ -572,7 +642,7 @@
   color: var(--pending);
 }
 
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .net-form-grid.two,
   .net-form-grid.three {
     grid-template-columns: 1fr;
@@ -590,5 +660,14 @@
   .net-select {
     flex: 1;
     min-width: 0;
+  }
+
+  .net-env-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .net-env-actions {
+    align-self: flex-end;
   }
 }

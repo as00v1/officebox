@@ -19,19 +19,20 @@ officebox-tauri/
 │   │   └── index.ts                              # bridge 单例
 │   ├── shell/                                    # 壳层
 │   │   ├── contracts.ts                          # AppModule / ModuleContext / RuntimeSnapshot
-│   │   ├── layout.ts                             # 侧栏 / 顶栏（运行状态只在概览页展示，左下角设置入口）
+│   │   ├── layout.ts                             # 侧栏（工作台导航 / 即将上线 / 底部设置与版本）/ 顶栏（面包屑 + 管理员状态）
 │   │   ├── router.ts                             # hash 路由（#/<id>）+ 模块挂载/清理
 │   │   ├── settings.ts                           # 设置弹窗（关于页：版本与编译信息）
-│   │   └── bootstrap.ts                          # 启动流程与运行时探测
+│   │   └── bootstrap.ts                          # 启动流程、运行时与管理员权限探测
 │   ├── modules/
 │   │   ├── index.ts                              # 模块注册表
-│   │   ├── overview.ts                           # 概览模块（运行时自检）
+│   │   ├── overview.ts                           # 概览模块（运行时自检 / 系统状态 / 架构边界 / 迁移进度 / 快捷入口）
 │   │   ├── network.ts                            # 网络切换模块
 │   │   └── docker.ts                             # Docker 工具模块（服务 / 客户端 / 镜像仓库）
 │   └── styles/
-│       ├── tokens.css                            # 设计令牌（低饱和配色）
+│       ├── tokens.css                            # 设计令牌（白蓝低饱和）
 │       ├── base.css                              # 基础样式与徽标
-│       ├── shell.css                             # 壳层与页面样式
+│       ├── shell.css                             # 壳层、页面容器与设置弹窗
+│       ├── overview.css                          # 概览模块样式
 │       ├── network.css                           # 网络切换模块样式
 │       └── docker.css                            # Docker 模块样式
 └── src-tauri/
@@ -78,7 +79,7 @@ officebox-tauri/
 ```bat
 npm install
 npm run icons          :: 生成 src-tauri/icons（tauri:dev / tauri:build 前会自动执行）
-npm run dev            :: 仅浏览器预览外壳（右上角显示黄色「浏览器预览」）
+npm run dev            :: 仅浏览器预览外壳（概览页显示浏览器预览状态）
 npm run build          :: 类型检查 + 前端构建
 npm run tauri:dev      :: 启动 Tauri 窗口（需要 Rust 工具链）
 npm run tauri:build    :: 构建安装包（正式包建议放 CI）
@@ -119,7 +120,8 @@ git push --follow-tags
 
 ## 当前状态
 
-- 已就绪：Tauri 2 配置、单实例、窗口状态恢复、类型化 bridge、hash 路由、模块生命周期、概览自检页、统一错误结构、图标生成、左下角设置（关于页展示版本 / Git 提交 / 编译时间 / Tauri 与 Rust 版本）、启动直接 UAC（app.manifest）。
+- 已就绪：Tauri 2 配置、单实例、窗口状态恢复、类型化 bridge、hash 路由、模块生命周期、统一错误结构、图标生成、启动直接 UAC（app.manifest）。
+- 界面 1.4：按 Ardot 设计稿统一为白蓝低饱和视觉——侧栏（OfficeBox 品牌、工作台分组导航、即将上线列表、底部设置 + 版本号）、顶栏（面包屑 + 管理员权限状态徽标）、概览（运行时自检 + 渐变系统状态卡 + 架构边界 + 待迁移进度 + 快捷入口）、网络、Docker、设置弹窗（关于页含应用标识、版本/Release 标签与编译信息）。
 - 已迁移：**网络切换**（网卡/当前配置读取、环境 CRUD、静态 IP/掩码/网关/DNS 切换、Hosts 受管区段应用/备份/恢复/预览、盒子档位提示与连通性轮询、超时回读确认、管理员检测与启动自动提权/页内手动提权）。
   - 后端：`services/ps.rs`（常驻 PowerShell 宿主，复用一个进程避免低端 CPU 每次启动开销）、`services/net.rs`、`services/config.rs`、`services/sys.rs`。
   - 前端：`modules/network.ts` + `styles/network.css`，配置落 `%APPDATA%\com.officebox.app\config.json`（默认不带任何预置内网环境，避免仓库泄露敏感地址；新装后自行新建）。

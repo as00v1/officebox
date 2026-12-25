@@ -12,7 +12,7 @@ async function detectRuntime(): Promise<{
   if (bridge.runtime === 'preview') {
     return {
       snapshot: { mode: 'preview', label: '浏览器预览', backendReachable: false },
-      versionLabel: null,
+      versionLabel: '浏览器预览',
     };
   }
 
@@ -20,7 +20,7 @@ async function detectRuntime(): Promise<{
     const info = await bridge.appInfo();
     return {
       snapshot: { mode: 'tauri', label: 'Tauri 后端已连接', backendReachable: true },
-      versionLabel: `${info.name} ${info.version}`,
+      versionLabel: `v${info.version} · Tauri 2`,
     };
   } catch (err) {
     console.error('[shell] 后端探测失败', err);
@@ -32,12 +32,24 @@ async function detectRuntime(): Promise<{
 }
 
 export async function bootstrap(root: HTMLElement): Promise<void> {
-  const settings = createSettingsDialog(root, bridge);
+  let openSettings: () => void = () => undefined;
   const layout = createLayout(root, modules, {
-    onOpenSettings: () => settings.open(),
+    onOpenSettings: () => openSettings(),
   });
+  // 必须晚于 createLayout：后者会清空 root 并重建壳层
+  const settings = createSettingsDialog(root, bridge);
+  openSettings = () => settings.open();
+  document.addEventListener('officebox:open-settings', () => settings.open());
+
   const { snapshot, versionLabel } = await detectRuntime();
   layout.setVersion(versionLabel);
+
+  if (snapshot.mode === 'tauri') {
+    bridge
+      .isAdmin()
+      .then((admin) => layout.setAdmin(admin))
+      .catch(() => layout.setAdmin(null));
+  }
 
   const router = createRouter({
     modules,

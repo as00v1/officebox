@@ -1,0 +1,316 @@
+/* 概览页：工作台自检与状态（Ardot 设计稿 01） */
+
+.ov-row {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ov-row-top {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.ov-row-mid {
+  grid-template-columns: minmax(0, 1fr) 400px;
+}
+
+.ov-card {
+  padding: 20px;
+}
+
+.ov-check {
+  display: flex;
+  flex-direction: column;
+}
+
+.ov-check .card-head {
+  margin-bottom: 14px;
+}
+
+.ov-check-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-content: start;
+}
+
+.ov-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ov-cell-label {
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.ov-cell-value {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.ov-cell-value.is-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.ov-note {
+  margin: 14px 0 0;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 18px;
+}
+
+/* ---------- 系统状态卡 ---------- */
+
+.ov-status {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #fcfdfe 0%, #e7eff6 100%);
+}
+
+.ov-status-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.ov-status-icon {
+  display: flex;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.ov-status-icon svg {
+  display: block;
+}
+
+.ov-status-main {
+  color: var(--accent-strong);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.ov-status-desc {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 20px;
+}
+
+.ov-status-spacer {
+  flex: 1;
+  min-height: 6px;
+}
+
+.ov-status-env {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 17px;
+}
+
+.ov-status.is-warn {
+  border-color: var(--warn-border);
+  background: linear-gradient(135deg, #fefcf7 0%, #f7efdc 100%);
+}
+
+.ov-status.is-warn .ov-status-main {
+  color: var(--warn);
+}
+
+/* ---------- 架构边界 ---------- */
+
+.ov-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-rules-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 12.8px;
+  line-height: 20px;
+}
+
+.ov-num {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- 待迁移模块 ---------- */
+
+.ov-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ov-progress .card-head {
+  margin-bottom: 0;
+}
+
+.ov-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--border-soft);
+}
+
+.ov-track-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.ov-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ov-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: #f1f4f7;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.ov-chip.is-migrated {
+  border-color: var(--border-accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 500;
+}
+
+/* ---------- 快捷入口 ---------- */
+
+.ov-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ov-quick-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 96px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ov-quick-item:hover {
+  border-color: #c9d9e7;
+  background: #fbfdff;
+}
+
+.ov-quick-item:hover .ov-quick-arrow {
+  color: var(--accent);
+}
+
+.ov-quick-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ov-quick-icon {
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ov-quick-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ov-quick-text strong {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.ov-quick-text span {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 17px;
+}
+
+.ov-quick-arrow {
+  display: inline-flex;
+  flex: none;
+  color: var(--faint);
+}
+
+@media (max-width: 1080px) {
+  .ov-row-top,
+  .ov-row-mid {
+    grid-template-columns: 1fr;
+  }
+
+  .ov-quick {
+    grid-template-columns: 1fr;
+  }
+
+  .ov-quick-item {
+    height: 72px;
+  }
+}
+
+@media (max-width: 900px) {
+  .ov-check-grid {
+    grid-template-columns: 1fr;
+  }
+}
